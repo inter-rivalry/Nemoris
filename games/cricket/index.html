@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>PROJECT CRICKET</title>
+
+    <link rel="stylesheet" href="./css/main.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+    <div id="game-container"></div>
+
+    <!-- Loading screen -->
+    <div id="loading-screen">
+        <div class="loading-title">PROJECT CRICKET</div>
+        <div class="loading-subtitle">INITIALIZING STADIUM</div>
+        <div class="loading-bar">
+            <div id="loading-progress"></div>
+        </div>
+    </div>
+
+    <!-- Main HUD -->
+    <div id="game-hud">
+
+        <div class="top-hud">
+            <div class="game-brand">PROJECT CRICKET</div>
+            <div class="game-mode">PROTOTYPE 0.1</div>
+        </div>
+
+        <div class="scoreboard">
+            <div class="team-name">YOUR TEAM</div>
+            <div id="score">0 / 0</div>
+            <div id="overs">0.0 OVERS</div>
+        </div>
+
+        <div class="bottom-hud">
+            <div id="game-status">STADIUM READY</div>
+            <div id="control-hint">WASD: MOVE | MOUSE: LOOK</div>
+        </div>
+
+    </div>
+
+    <!-- Pointer lock instructions -->
+    <div id="start-overlay">
+        <div class="start-panel">
+            <h1>PROJECT CRICKET</h1>
+            <p>PROFESSIONAL INTERNATIONAL STADIUM</p>
+            <button id="start-button">ENTER STADIUM</button>
+            <p class="start-note">Click to enter first-person mode</p>
+        </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+
+</body>
+</html>

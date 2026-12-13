@@ -818,7 +818,7 @@
       if (floor.id === 3) {
         const neededSwitches = 2;
 
-        const pressed = floor.switches.filter(([x, y], i =>
+        const pressed = floor.switches.filter(([x, y], i) =>
           save.activatedSwitches.includes(`${floor.id}:${i}`)
         ).length;
 

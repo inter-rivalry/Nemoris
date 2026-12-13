@@ -11,11 +11,9 @@
   let mainData = DungeonSave.readMain();
   let save = DungeonSave.readDungeon();
 
-  // Force health to 100 on load so you don't start dead
-  if (mainData.inventory.health <= 0) {
-    mainData.inventory.health = 100;
-    DungeonSave.writeMain(mainData);
-  }
+  // --- FIX: ALWAYS RESET HEALTH TO 100 ON LOAD ---
+  mainData.inventory.health = 100;
+  DungeonSave.writeMain(mainData);
 
   save.collectedBubbles = Array.isArray(save.collectedBubbles) ? save.collectedBubbles : [];
   save.collectedTreasures = Array.isArray(save.collectedTreasures) ? save.collectedTreasures : [];
@@ -40,10 +38,11 @@
     dir: "down"
   };
 
-  let lastTime = 0, toastTimer = 0, moveCooldown = -1000;
+  let target = null, lastTime = 0, toastTimer = 0, moveCooldown = -1000;
   let walkTimer = null;
   const bubblePops = new Map();
   let camera = { x: 0, y: 0 };
+  let pendingTarget = null; 
 
   // --- ENEMIES ---
   let enemies = [];
@@ -84,8 +83,7 @@
 
   function updateEnemies() {
     if (enemies.length === 0) return;
-    // Slower movement: 2000ms (2 seconds)
-    if (performance.now() - lastEnemyMove < 2000) return; 
+    if (performance.now() - lastEnemyMove < 2000) return; // 2 seconds
     lastEnemyMove = performance.now();
 
     enemies.forEach(e => {
@@ -127,7 +125,7 @@
   const diamondImage = new Image(); diamondImage.src = "images/diamond.png";
   const slimeImage = new Image(); slimeImage.src = "images/boss-slime.png";
 
-  // --- CHARACTER SYNC ---
+  // --- CHARACTER ---
   let sprite = new Image();
   let walkSprites = [];
   const characterId = mainData.activeCharacter || "zen";
@@ -582,13 +580,11 @@
     updateHud();
   }
 
-  // --- TAP TO MOVE / TAP TO POP ---
   canvas.addEventListener("pointerdown", e => {
     const rect = canvas.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
 
-    // Check bubble clicks
     for (let i = floor.bubbles.length - 1; i >= 0; i--) {
       const [bx, by] = floor.bubbles[i];
       if (collected("bubble", i) || bubblePops.has(`${floor.id}:${i}`)) continue;
@@ -601,11 +597,11 @@
       if (dx * dx + dy * dy <= 1) {
         e.preventDefault();
         startBubblePop(i);
+        pendingTarget = { x: bx, y: by };
         return;
       }
     }
 
-    // Check tile clicks
     let best = null, bd = Infinity;
     for(let y=0; y<floor.map.length; y++) {
       for(let x=0; x<floor.map[0].length; x++) {
@@ -618,13 +614,12 @@
     if (best && bd < 90) {
       let dx = best.x - player.x;
       let dy = best.y - player.y;
-      // Move exactly 1 tile towards the click (not auto-walking far)
       if (Math.abs(dx) + Math.abs(dy) === 1) {
         move(dx, dy);
-      } else if (Math.abs(dx) > Math.abs(dy)) {
-        move(Math.sign(dx), 0);
-      } else if (Math.abs(dy) > 0) {
-        move(0, Math.sign(dy));
+      } else {
+        pendingTarget = { x: best.x, y: best.y };
+        if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx), 0);
+        else move(0, Math.sign(dy));
       }
     }
   }, { passive: false });
@@ -643,7 +638,6 @@
 
     const tile = tileAt(nx, ny);
 
-    // Water damage
     if (tile === "~") {
       player.x = floor.start[0];
       player.y = floor.start[1];
@@ -654,7 +648,6 @@
       return;
     }
 
-    // Spike damage
     if (tile === "^") {
       mainData.inventory.health -= 15;
       DungeonSave.writeMain(mainData);
@@ -677,6 +670,7 @@
 
     if (!isWalkable(nx, ny)) {
       player.moving = false;
+      pendingTarget = null;
       return;
     }
 
@@ -705,7 +699,7 @@
     collectAt();
     saveAll();
 
-    // Check death
+    // CHECK DEATH
     if (mainData.inventory.health <= 0) {
       showToast("You died! Returning to island...");
       setTimeout(() => {

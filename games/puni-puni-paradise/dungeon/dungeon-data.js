@@ -78,52 +78,33 @@
       decor:[[3,3,"crystal"],[20,20,"crystal"]]
     }),
     
-    // FLOOR 3: Fixed Water Maze with Bridges
-        // FLOOR 3: Water Maze with Bridges
+    // FLOOR 3
     makeFloor(3,"Sunken Hall","Water remembers every footstep",{
       ground:"#536b78",groundAlt:"#627e89",wall:"#344653",wallTop:"#536e7a",water:"#286f91",accent:"#8feaff"
     },"Cross the bridges, hit both switches, and avoid the spikes.",{
       start:[2,2], stairs:[22,22],
       
-      // Fill the entire map with water
-      water:Array.from({length: SIZE*SIZE}, (_, i) => {
-        const x = i % SIZE;
-        const y = Math.floor(i / SIZE);
+      // Make only the inside tiles water (not the outer walls)
+      water:Array.from({length: (SIZE-2)*(SIZE-2)}, (_, i) => {
+        const x = (i % (SIZE-2)) + 1;
+        const y = Math.floor(i / (SIZE-2)) + 1;
         return [x, y];
       }),
       
-      // 3-wide bridges (Solid walkways across the water)
+      // 3-wide bridges
       bridges:[
-        // Start Island to Middle (Left Bridge)
-        [2,7],[3,7],[4,7],
-        [2,8],[3,8],[4,8],
-        [2,9],[3,9],[4,9],
-        
-        // Middle to Top Switch (Up Bridge)
-        [10,2],[11,2],[12,2],
-        [10,3],[11,3],[12,3],
-        [10,4],[11,4],[12,4],
-
-        // Middle to Bottom Switch (Down Bridge)
-        [10,20],[11,20],[12,20],
-        [10,21],[11,21],[12,21],
-        [10,22],[11,22],[12,22],
-
-        // Middle to Stairs (Right Bridge)
-        [19,12],[20,12],[21,12],
-        [19,13],[20,13],[21,13],
-        [19,14],[20,14],[21,14]
+        [6,12],[7,12],[8,12], 
+        [12,2],[12,3],[12,4],[12,12],[12,13],[12,14],[12,20],[12,21],[12,22], 
+        [18,12],[18,13],[18,14] 
       ],
       
-      // 2 Switches (One top, one bottom)
-      switches:[[11,2], [11,22]],
+      switches:[[3,2], [22,20]],
       
-      // Zig-Zag Spikes in the middle of the bridges
-      spikes:[[3,8], [11,3], [11,21], [20,13]],
+      spikes:[[18,11], [18,15], [18,16], [18,18], [18,20], [18,21]],
       
-      bubbles:[[3,3],[4,3],[3,4],[20,4],[21,4],[20,5]],
-      treasures:[[2,20],[20,2]],
-      decor:[[3,3,"reed"],[20,20,"reed"]]
+      bubbles:[[3,10],[4,10],[9,10],[10,10],[15,10],[16,10],[21,10]],
+      treasures:[[3,22],[22,2]],
+      decor:[[3,3,"reed"],[22,22,"reed"]]
     }),
     
     // FLOOR 4

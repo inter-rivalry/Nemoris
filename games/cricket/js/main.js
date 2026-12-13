@@ -49,6 +49,7 @@ const gameState = {
     balls: 0,
     paused: false
 };
+window.cricketGameState = gameState;
 
 async function initializeGame() {
     try {

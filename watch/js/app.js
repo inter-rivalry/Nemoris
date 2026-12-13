@@ -29,27 +29,13 @@
   }
 
   function createRoom() {
-    const roomId = "NM-" +
-      Math.random().toString(36).substring(2, 8).toUpperCase();
+  const roomName = prompt("Enter room name:");
 
-    const modal = createModal("Create your room", `
-      <p>Start a new watch party with your friends.</p>
+  if (roomName === null) return;
 
-      <div class="modal-field">
-        <label>ROOM NAME</label>
-        <input id="roomName" maxlength="50"
-          placeholder="Enter your room name">
-      </div>
-
-      <div class="modal-field">
-        <label>ROOM ID</label>
-        <div class="room-id-display">${roomId}</div>
-      </div>
-
-      <button class="modal-primary" id="confirmCreate">
-        CREATE ROOM →
-      </button>
-    `);
+  const room = window.NemorisRoom.createRoom(roomName);
+  window.NemorisRoom.openRoom(room);
+}
 
     modal.querySelector("#confirmCreate").onclick = () => {
       const name = modal.querySelector("#roomName").value.trim();

@@ -89,14 +89,22 @@ async function initializeGame() {
     }
 }
 
-startButton.addEventListener('click', () => {
+startButton.addEventListener('click', async () => {
     gameState.started = true;
+
     startOverlay.style.display = 'none';
     gameHUD.style.opacity = '1';
 
     if (!matchMedia('(pointer: coarse)').matches) {
-        renderer.domElement.requestPointerLock();
+        try {
+            await renderer.domElement.requestPointerLock();
+        } catch (error) {
+            console.warn('Mouse lock unavailable:', error);
+        }
     }
+
+    document.getElementById('game-status').textContent =
+        'BATTING MODE — READY';
 });
 
 function animate() {

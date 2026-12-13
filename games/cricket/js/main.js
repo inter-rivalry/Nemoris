@@ -5,8 +5,8 @@ import { setupCamera } from './camera.js';
 import { setupInput } from './input.js';
 import { updateGame } from './game.js';
 import { createBat } from '../batting/scripts/bat.js';
-import { createCricketBall } from '../ball/scripts/ball.js';
-import { setupBowling } from '../bowling/scripts/delivery.js';
+import { createCricketBall } from '../ball/script/ball.js';
+import { setupBowling } from '../bowling/script/delivery.js';
 
 const container = document.getElementById('game-container');
 const loadingScreen = document.getElementById('loading-screen');

@@ -5,7 +5,10 @@ export function createBat(camera) {
 
     const batGroup = new THREE.Group();
 
-    // Bat blade shape
+    // =================================
+    // BAT BLADE
+    // =================================
+
     const bladeShape = new THREE.Shape();
 
     bladeShape.moveTo(-0.10, -0.65);
@@ -27,69 +30,196 @@ export function createBat(camera) {
         }
     );
 
-    const bladeMaterial = new THREE.MeshStandardMaterial({
-        color: 0xd9ad68,
-        roughness: 0.7
-    });
-
     const blade = new THREE.Mesh(
         bladeGeometry,
-        bladeMaterial
+        new THREE.MeshStandardMaterial({
+            color: 0xd9ad68,
+            roughness: 0.7
+        })
     );
 
     blade.position.z = -0.025;
     blade.castShadow = true;
-
     batGroup.add(blade);
 
-    // Bat handle
-    const handleGeometry = new THREE.CylinderGeometry(
-        0.035,
-        0.035,
-        0.48,
-        12
-    );
-
-    const handleMaterial = new THREE.MeshStandardMaterial({
-        color: 0x26252b,
-        roughness: 0.9
-    });
+    // =================================
+    // BAT HANDLE
+    // =================================
 
     const handle = new THREE.Mesh(
-        handleGeometry,
-        handleMaterial
+        new THREE.CylinderGeometry(0.035, 0.035, 0.48, 12),
+        new THREE.MeshStandardMaterial({
+            color: 0x26252b,
+            roughness: 0.9
+        })
     );
 
     handle.position.y = 0.31;
-    handle.castShadow = true;
-
     batGroup.add(handle);
 
-    // Grip bands
+    // =================================
+    // HANDLE GRIP
+    // =================================
+
     const gripMaterial = new THREE.MeshStandardMaterial({
         color: 0x1689c9,
         roughness: 0.85
     });
 
     for (let i = 0; i < 5; i++) {
-        const gripBand = new THREE.Mesh(
+
+        const band = new THREE.Mesh(
             new THREE.TorusGeometry(0.035, 0.008, 6, 12),
             gripMaterial
         );
 
-        gripBand.rotation.x = Math.PI / 2;
-        gripBand.position.y = 0.15 + i * 0.055;
+        band.rotation.x = Math.PI / 2;
+        band.position.y = 0.15 + i * 0.055;
 
-        batGroup.add(gripBand);
+        batGroup.add(band);
     }
 
-    // Position bat in first-person view
+    // =================================
+    // GLOVE MATERIALS
+    // =================================
+
+    const gloveMaterial = new THREE.MeshStandardMaterial({
+        color: 0xf0f2f4,
+        roughness: 0.9
+    });
+
+    const gloveAccent = new THREE.MeshStandardMaterial({
+        color: 0x1689c9,
+        roughness: 0.8
+    });
+
+    // =================================
+    // CREATE BATTER GLOVES
+    // =================================
+
+    function createGlove(yPosition, flip = false) {
+
+        const glove = new THREE.Group();
+
+        const direction = flip ? -1 : 1;
+
+        // Palm
+        const palm = new THREE.Mesh(
+            new THREE.SphereGeometry(0.105, 16, 12),
+            gloveMaterial
+        );
+
+        palm.scale.set(1.05, 0.85, 0.65);
+        palm.position.set(0.015 * direction, 0, 0.015);
+        glove.add(palm);
+
+        // Four fingers
+        for (let i = 0; i < 4; i++) {
+
+            const finger = new THREE.Mesh(
+                new THREE.CapsuleGeometry(0.023, 0.075, 4, 8),
+                gloveMaterial
+            );
+
+            finger.rotation.z = Math.PI / 2;
+            finger.position.set(
+                -0.065 * direction,
+                0.045 - i * 0.04,
+                -0.025
+            );
+
+            glove.add(finger);
+        }
+
+        // Thumb
+        const thumb = new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.025, 0.065, 4, 8),
+            gloveMaterial
+        );
+
+        thumb.rotation.z = direction * -0.65;
+        thumb.position.set(0.10 * direction, -0.015, 0.015);
+
+        glove.add(thumb);
+
+        // Wrist cuff
+        const cuff = new THREE.Mesh(
+            new THREE.BoxGeometry(0.15, 0.065, 0.09),
+            gloveAccent
+        );
+
+        cuff.position.y = -0.105;
+        glove.add(cuff);
+
+        // Small glove padding
+        const padding = new THREE.Mesh(
+            new THREE.BoxGeometry(0.10, 0.025, 0.025),
+            gloveAccent
+        );
+
+        padding.position.set(0, 0.065, 0.065);
+        glove.add(padding);
+
+        glove.position.set(
+            0,
+            yPosition,
+            0
+        );
+
+        glove.scale.setScalar(0.9);
+
+        batGroup.add(glove);
+
+        return glove;
+    }
+
+    // Two hands holding the handle
+    const lowerHand = createGlove(0.19);
+    const upperHand = createGlove(0.43, true);
+
+    // =================================
+    // FOREARM SLEEVES
+    // =================================
+
+    const sleeveMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.9
+    });
+
+    function createSleeve(y) {
+
+        const sleeve = new THREE.Mesh(
+            new THREE.CylinderGeometry(
+                0.065,
+                0.085,
+                0.22,
+                12
+            ),
+            sleeveMaterial
+        );
+
+        sleeve.position.set(0, y, 0.025);
+        sleeve.rotation.z = 0.08;
+
+        batGroup.add(sleeve);
+    }
+
+    createSleeve(0.04);
+    createSleeve(0.56);
+
+    // =================================
+    // FIRST-PERSON POSITION
+    // =================================
+
     batGroup.position.set(0.48, -0.43, -0.85);
     batGroup.rotation.set(-0.12, -0.15, -0.20);
 
     camera.add(batGroup);
 
-    // Swing animation state
+    // =================================
+    // SWING ANIMATION
+    // =================================
+
     let swinging = false;
     let swingTime = 0;
 
@@ -98,32 +228,34 @@ export function createBat(camera) {
     const restingRotation = batGroup.rotation.clone();
 
     function swing() {
+
         if (swinging) return;
 
         swinging = true;
         swingTime = 0;
     }
 
-    // Keyboard and mouse controls
     window.addEventListener('keydown', event => {
-    if (
-        event.code === 'Space' &&
-        !event.repeat &&
-        window.cricketGameState?.started
-    ) {
-        event.preventDefault();
-        swing();
-    }
-});
 
-window.addEventListener('mousedown', event => {
-    if (
-        event.button === 0 &&
-        window.cricketGameState?.started
-    ) {
-        swing();
-    }
-});
+        if (
+            event.code === 'Space' &&
+            !event.repeat &&
+            window.cricketGameState?.started
+        ) {
+            event.preventDefault();
+            swing();
+        }
+    });
+
+    window.addEventListener('mousedown', event => {
+
+        if (
+            event.button === 0 &&
+            window.cricketGameState?.started
+        ) {
+            swing();
+        }
+    });
 
     function update(delta) {
 
@@ -136,9 +268,7 @@ window.addEventListener('mousedown', event => {
             1
         );
 
-        // Smooth swing movement
         const smooth = progress * progress * (3 - 2 * progress);
-
         const swingAngle = Math.sin(smooth * Math.PI);
 
         batGroup.rotation.z =
@@ -151,13 +281,17 @@ window.addEventListener('mousedown', event => {
             restingRotation.y + swingAngle * 0.35;
 
         if (progress >= 1) {
-            swinging = false;
 
+            swinging = false;
             batGroup.rotation.copy(restingRotation);
         }
     }
 
-    console.log('PROJECT CRICKET: Batting system loaded.');
+    console.log('PROJECT CRICKET: Bat, gloves and batting stance loaded.');
 
-    return { update, swing };
+    return {
+        update,
+        swing,
+        batGroup
+    };
 }

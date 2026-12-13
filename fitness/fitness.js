@@ -329,7 +329,7 @@
     if (!irSupabase) {
       if(status) status.textContent="SETUP REQUIRED";
       if(access) access.textContent="Add your Supabase project URL and publishable/anon key in supabase-config.js.";
-      setTrainerAuthMessage("Supabase is not configured yet. Follow the included SETUP guide; never put a Gemini or service-role key in this file.");
+      setTrainerAuthMessage("NEMORIS AI setup is not complete yet.");
       return;
     }
     let session=sessionOverride;
@@ -339,10 +339,10 @@
     if(authForm) authForm.classList.toggle("hidden",!!irUser);
     if(signout) signout.classList.toggle("hidden",!irUser);
     if(irUser){
-      setTrainerAuthMessage(`Signed in as ${irUser.email||"your account"}. Your AI requests are protected by Supabase authentication.`);
+      setTrainerAuthMessage("Your Personal Trainer account is connected and ready.");
       if(access) access.textContent="AI access status: checked when you generate a plan.";
     } else {
-      setTrainerAuthMessage("Sign in or create an account to use the secure Gemini Personal Trainer.");
+      setTrainerAuthMessage("Sign in or create an account to use NEMORIS AI Personal Trainer.");
       if(access) access.textContent="AI access status: sign in required.";
     }
   }
@@ -522,7 +522,7 @@
     if(p.days.length<2||p.days.length>5){notify("Choose between 2 and 5 workout days to leave room for recovery.");return;}
     if(p.duration<20||p.duration>60){notify("Choose a session duration between 20 and 60 minutes.");return;}
     if(!irSupabase){setTrainerFeedback("Supabase setup is required. Add your project URL and publishable/anon key in supabase-config.js.",true);return;}
-    const button=$("trainer-generate");button.disabled=true;button.textContent="GENERATING SECURE AI PLAN…";setTrainerFeedback("Sending your assessment securely to Gemini. Please wait…");
+    const button=$("trainer-generate");button.disabled=true;button.textContent="GENERATING SECURE AI PLAN…";setTrainerFeedback("NEMORIS AI is preparing your personalized workout plan. Please wait…");
     try{
       const data=await invokePersonalTrainer({mode:"generate_plan",profile:p,
         progress:{level:state.level,rank:state.rank,completedSessions:(state.trainerSessions||[]).filter(x=>trainerSessionStatus(x.id)==="done").length,
@@ -532,11 +532,11 @@
       p.aiSchedule=aiPlan;trainerProfile=p;
       localStorage.setItem(TRAINER_KEY,JSON.stringify(p));
       activateTrainerPlan(p);renderTrainerSchedule(p);go("missions");
-      setTrainerFeedback("Gemini plan generated and connected to Plan Workouts.");
-      $("trainer-ai-badge").textContent="GEMINI AI · CONNECTED";
-      notify("Gemini schedule added to Plan Workouts.");
+      setTrainerFeedback("Nemoris plan generated and connected to Plan Workouts.");
+      $("trainer-ai-badge").textContent="NEMORIS AI · CONNECTED";
+      notify("Nemoris schedule added to Plan Workouts.");
     }catch(err){setTrainerFeedback(err.message||"AI plan generation failed.",true);notify(err.message||"AI plan generation failed.");}
-    finally{button.disabled=false;button.innerHTML='GENERATE WITH GEMINI AI <span>↗</span>';}
+    finally{button.disabled=false;button.innerHTML='GENERATE WITH NEMORIS AI <span>↗</span>';}
   });
   $("trainer-edit").addEventListener("click",()=>$("trainer-form").scrollIntoView({behavior:"smooth",block:"start"}));
   $("trainer-readiness").addEventListener("click",()=>{

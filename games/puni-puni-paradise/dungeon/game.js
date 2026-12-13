@@ -8,8 +8,14 @@
   const TILE_W = 180, TILE_H = 96;
   const floors = window.DUNGEON_FLOORS;
 
-  let mainData = DungeonSave.readMain();
+    let mainData = DungeonSave.readMain();
   let save = DungeonSave.readDungeon();
+
+  // FORCE HEALTH TO 100 AND NEVER SHOW NEGATIVE
+  if (mainData.inventory.health <= 0) {
+    mainData.inventory.health = 100;
+    DungeonSave.writeMain(mainData);
+  }
 
   // --- FIX: ALWAYS RESET HEALTH TO 100 ON LOAD ---
   mainData.inventory.health = 100;
@@ -91,7 +97,7 @@
       const distY = Math.abs(e.y - player.y);
 
       if (distX + distY === 1) {
-        mainData.inventory.health -= 10;
+        mainData.inventory.health = Math.max(0, mainData.inventory.health - 10);
         DungeonSave.writeMain(mainData);
         showToast("Slime attacked! -10 HP");
         updateHud();

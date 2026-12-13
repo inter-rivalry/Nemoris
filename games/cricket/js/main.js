@@ -61,9 +61,14 @@ async function initializeGame() {
         loadingProgress.style.width = '65%';
 
         // First-person camera
-        setupCamera(camera);
-        window.cricketBat = createBat(camera);
+        // First-person camera
+setupCamera(camera);
 
+// Add camera to scene so attached first-person objects render
+scene.add(camera);
+
+// Create first-person cricket bat
+window.cricketBat = createBat(camera);
         // Player input
         setupInput(camera, renderer.domElement, gameState);
 

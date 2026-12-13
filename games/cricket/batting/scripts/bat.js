@@ -166,7 +166,7 @@ export function createBat(camera) {
             0
         );
 
-        glove.scale.setScalar(0.9);
+        glove.scale.setScalar(0.75);
 
         batGroup.add(glove);
 
@@ -174,8 +174,8 @@ export function createBat(camera) {
     }
 
     // Two hands holding the handle
-    const lowerHand = createGlove(0.19);
-    const upperHand = createGlove(0.43, true);
+    const lowerHand = createGlove(0.20);
+    const upperHand = createGlove(0.38, true);
 
     // =================================
     // FOREARM SLEEVES
@@ -211,8 +211,8 @@ export function createBat(camera) {
     // FIRST-PERSON POSITION
     // =================================
 
-    batGroup.position.set(0.48, -0.43, -0.85);
-    batGroup.rotation.set(-0.12, -0.15, -0.20);
+    batGroup.position.set(0.43, -0.38, -0.82);
+    batGroup.rotation.set(-0.08, -0.10, -0.10);
 
     camera.add(batGroup);
 

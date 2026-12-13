@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#03050a">
+
+  <title>NEMORIS WATCH</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <a href="./index.html" class="brand">
+        <span class="brand-symbol">N</span>
+        <span>NEMORIS <b>WATCH</b></span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#home" class="active">Home</a>
+        <a href="#rooms">Discover</a>
+        <a href="#create">Create Room</a>
+      </nav>
+
+      <div class="nav-right">
+        <span class="connection-status">
+          <i></i> ONLINE
+        </span>
+        <button class="profile-btn">GUEST</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="home">
+
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span></span> WATCH TOGETHER. ANYWHERE.
+          </div>
+
+          <h1>
+            YOUR WORLD.<br>
+            <span>ONE SCREEN.</span>
+          </h1>
+
+          <p>
+            Bring your friends together.
+            Share videos, explore websites and
+            experience every moment together.
+          </p>
+
+          <div class="hero-actions">
+            <button class="primary-btn" id="createRoomBtn">
+              CREATE ROOM <span>↗</span>
+            </button>
+
+            <button class="secondary-btn" id="joinRoomBtn">
+              JOIN ROOM
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="visual-card">
+            <div class="visual-top">
+              <span>NOW WATCHING</span>
+              <span class="live-indicator">● LIVE</span>
+            </div>
+
+            <div class="visual-screen">
+              <div class="play-symbol">▶</div>
+              <span>YOUR NEXT WATCH PARTY</span>
+            </div>
+
+            <div class="visual-bottom">
+              <span>WATCH TOGETHER</span>
+              <span>● 0 WATCHING</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK ACTIONS -->
+      <section class="quick-section" id="create">
+
+        <div class="section-heading">
+          <div>
+            <span class="section-label">GET STARTED</span>
+            <h2>Start watching</h2>
+          </div>
+        </div>
+
+        <div class="action-grid">
+
+          <div class="action-card" id="openCreate">
+            <div class="action-icon">＋</div>
+            <h3>Create a room</h3>
+            <p>Start your own watch party and invite friends.</p>
+            <span>CREATE ROOM ↗</span>
+          </div>
+
+          <div class="action-card" id="openJoin">
+            <div class="action-icon">⌁</div>
+            <h3>Join a room</h3>
+            <p>Enter a room code and watch with your friends.</p>
+            <span>JOIN ROOM ↗</span>
+          </div>
+
+          <div class="action-card" id="openWebsite">
+            <div class="action-icon">◎</div>
+            <h3>Watch a website</h3>
+            <p>Share a video link from a supported website.</p>
+            <span>ADD VIDEO ↗</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VIDEO SOURCE -->
+      <section class="source-section">
+
+        <div class="section-heading">
+          <div>
+            <span class="section-label">YOUR CONTENT</span>
+            <h2>Choose your source</h2>
+          </div>
+        </div>
+
+        <div class="source-grid">
+
+          <div class="source-card">
+            <div class="source-logo">▶</div>
+            <h3>YouTube</h3>
+            <p>Watch videos together.</p>
+            <span>SUPPORTED SOURCE</span>
+          </div>
+
+          <div class="source-card">
+            <div class="source-logo">↗</div>
+            <h3>Website URL</h3>
+            <p>Share compatible video websites.</p>
+            <span>URL PLAYER</span>
+          </div>
+
+          <div class="source-card">
+            <div class="source-logo">▣</div>
+            <h3>Upload video</h3>
+            <p>Watch your own videos together.</p>
+            <span>PERSONAL MEDIA</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- PUBLIC ROOMS -->
+      <section class="rooms-section" id="rooms">
+
+        <div class="section-heading">
+          <div>
+            <span class="section-label">COMMUNITY</span>
+            <h2>Discover rooms</h2>
+          </div>
+
+          <button class="text-btn" id="refreshRooms">
+            REFRESH ↻
+          </button>
+        </div>
+
+        <div class="empty-rooms" id="roomsList">
+          <div class="empty-icon">◉</div>
+          <h3>No public rooms yet</h3>
+          <p>Be the first to create a watch party.</p>
+          <button class="secondary-btn" id="emptyCreateBtn">
+            CREATE FIRST ROOM
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="brand">
+        <span class="brand-symbol">N</span>
+        NEMORIS WATCH
+      </div>
+
+      <p>WATCH TOGETHER. ANYWHERE.</p>
+      <span>© 2026 NEMORIS</span>
+    </footer>
+
+  </div>
+
+  <script src="js/app.js"></script>
+
+</body>
+</html>

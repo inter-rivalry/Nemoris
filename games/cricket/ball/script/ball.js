@@ -6,13 +6,12 @@ export function createCricketBall(scene) {
     const ballGroup = new THREE.Group();
     const ballRadius = 0.115;
 
-    // Red leather cricket ball
+    // Red leather ball
     const ball = new THREE.Mesh(
         new THREE.SphereGeometry(ballRadius, 32, 24),
         new THREE.MeshStandardMaterial({
             color: 0x9f1018,
-            roughness: 0.48,
-            metalness: 0
+            roughness: 0.48
         })
     );
 
@@ -53,14 +52,8 @@ export function createCricketBall(scene) {
         const speed = options.speed ?? 24;
         const lateral = options.lateral ?? 0;
 
-        // Starting point at the bowling end
-        ballGroup.position.set(
-            lateral,
-            1.8,
-            -20
-        );
+        ballGroup.position.set(lateral, 1.8, -20);
 
-        // Travel towards the batter
         state.velocity.set(
             lateral * 0.15,
             -1,
@@ -76,13 +69,9 @@ export function createCricketBall(scene) {
 
         if (!state.active || state.hit) return false;
 
-        const shotDirection = direction.clone().normalize();
-
         state.velocity.copy(
-            shotDirection.multiplyScalar(power)
+            direction.clone().normalize().multiplyScalar(power)
         );
-
-        state.velocity.y = Math.max(state.velocity.y, 3);
 
         state.hit = true;
         state.bounced = false;
@@ -97,7 +86,6 @@ export function createCricketBall(scene) {
         state.hit = false;
 
         ballGroup.position.set(0, -10, -20);
-
         state.velocity.set(0, 0, 0);
     }
 
@@ -116,7 +104,7 @@ export function createCricketBall(scene) {
         ballGroup.rotation.x += state.velocity.z * delta * 0.8;
         ballGroup.rotation.z += state.velocity.x * delta * 0.8;
 
-        // Pitch bounce only before the batter hits it
+        // Pitch bounce: only once before the batter hits it
         if (
             !state.hit &&
             ballGroup.position.y <= ballRadius + 0.08
@@ -130,20 +118,22 @@ export function createCricketBall(scene) {
                     state.velocity.y * state.bounce
                 );
 
-                state.velocity.z *= 0.92;
-
+                state.velocity.z *= 0.96;
                 state.bounced = true;
 
             } else {
-                reset();
-                return;
+
+                // Continue rolling along the pitch.
+                // Do NOT reset the ball here.
+                state.velocity.y = 0;
+                state.velocity.z *= 0.995;
             }
         }
 
-        // Shot or delivery leaves playable area
+        // Reset only after the ball passes the batter
         if (
-            ballGroup.position.z > 45 ||
-            ballGroup.position.z < -30 ||
+            ballGroup.position.z > 12 ||
+            ballGroup.position.z < -25 ||
             Math.abs(ballGroup.position.x) > 35 ||
             ballGroup.position.y < -2 ||
             ballGroup.position.y > 35
@@ -154,14 +144,11 @@ export function createCricketBall(scene) {
 
     reset();
 
-    console.log('PROJECT CRICKET: Advanced ball physics loaded.');
-
     return {
         deliver,
         hit,
         update,
         reset,
-
         ballGroup,
 
         getPosition() {

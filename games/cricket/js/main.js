@@ -4,6 +4,7 @@ import { createStadium } from './stadium.js';
 import { setupCamera } from './camera.js';
 import { setupInput } from './input.js';
 import { updateGame } from './game.js';
+import { createBat } from '../batting/scripts/bat.js';
 
 const container = document.getElementById('game-container');
 const loadingScreen = document.getElementById('loading-screen');
@@ -60,6 +61,7 @@ async function initializeGame() {
 
         // First-person camera
         setupCamera(camera);
+        window.cricketBat = createBat(camera);
 
         // Player input
         setupInput(camera, renderer.domElement, gameState);
@@ -103,8 +105,12 @@ function animate() {
     const delta = Math.min(clock.getDelta(), 0.05);
 
     if (gameState.started && !gameState.paused) {
-        updateGame(delta, scene, camera, gameState);
+    updateGame(delta, scene, camera, gameState);
+
+    if (window.cricketBat) {
+        window.cricketBat.update(delta);
     }
+}
 
     renderer.render(scene, camera);
 }

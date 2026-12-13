@@ -23,13 +23,12 @@
       bubbles: props.bubbles || [],
       treasures: props.treasures || [],
       switches: props.switches || [],
-      spikes: props.spikes || [],
       decor: props.decor || []
     };
   };
 
   window.DUNGEON_FLOORS = [
-    // FLOOR 1 (Maze)
+    // FLOOR 1
     makeFloor(1,"Mossy Entrance","The first whisper beneath the island",{
       ground:"#617d68",groundAlt:"#6d8b72",wall:"#344d48",wallTop:"#54776b",water:"#477e91",accent:"#b6f3d2"
     },"Navigate the labyrinth. Find the secret rooms. Reach the stairs.",{
@@ -61,7 +60,7 @@
       decor:[[2,5,"fern"],[10,3,"flower"],[20,2,"fern"],[8,20,"flower"]]
     }),
     
-    // FLOOR 2 (Slimes)
+    // FLOOR 2
     makeFloor(2,"Crystal Caverns","A quiet cave filled with monsters",{
       ground:"#4a3b5a",groundAlt:"#5a486b",wall:"#2e2340",wallTop:"#4a3b5a",water:"#3f6f91",accent:"#ffd700"
     },"Defeat all the slimes to unlock the stairs.",{
@@ -80,38 +79,36 @@
       decor:[[3,3,"crystal"],[20,20,"crystal"]]
     }),
     
-    // FLOOR 3 (Sunken Hall - HARD)
+    // FLOOR 3 (WATER EVERYWHERE)
     makeFloor(3,"Sunken Hall","Water remembers every footstep",{
       ground:"#536b78",groundAlt:"#627e89",wall:"#344653",wallTop:"#536e7a",water:"#286f91",accent:"#8feaff"
     },"Cross the bridges, hit both switches, and avoid the spikes.",{
       start:[2,2], stairs:[22,22],
       
-      // Water splits the room into sections
-      water:[
-        ...Array.from({length:20},(_,i)=>[6,i+2]), // Left river
-        ...Array.from({length:20},(_,i)=>[12,i+2]), // Middle river
-        ...Array.from({length:20},(_,i)=>[18,i+2])  // Right river
-      ],
+      // Fill the ENTIRE map with water first
+      water:Array.from({length: SIZE*SIZE}, (_, i) => {
+        const x = i % SIZE;
+        const y = Math.floor(i / SIZE);
+        return [x, y];
+      }),
       
       // Bridges to cross
       bridges:[
-        [6,12],[6,13], // Left bridge
-        [12,2],[12,3],[12,12],[12,13],[12,20],[12,21], // Middle bridges
-        [18,12],[18,13] // Right bridge
+        [6,12],[6,13],[6,14], // Left bridge (3 wide)
+        [12,2],[12,3],[12,4],[12,12],[12,13],[12,14],[12,20],[12,21],[12,22], // Middle bridges (3 wide)
+        [18,12],[18,13],[18,14] // Right bridge (3 wide)
       ],
       
-      // Two switches to press
       switches:[[3,2], [22,20]],
       
-      // Spikes on the final bridge
-      spikes:[[18,11], [18,14], [18,15], [18,16], [18,17], [18,18], [18,19], [18,20], [18,21]],
+      spikes:[[18,11], [18,15], [18,16], [18,18], [18,20], [18,21]],
       
       bubbles:[[3,10],[4,10],[9,10],[10,10],[15,10],[16,10],[21,10]],
       treasures:[[3,22],[22,2]],
       decor:[[3,3,"reed"],[22,22,"reed"]]
     }),
     
-    // FLOOR 4 (Library)
+    // FLOOR 4
     makeFloor(4,"Forgotten Library","Dusty pages hold a sleeping light",{
       ground:"#786b65",groundAlt:"#8b7b70",wall:"#4b4149",wallTop:"#77616b",water:"#466c83",accent:"#ffe2a6"
     },"Search between the shelves and awaken the library switch.",{
@@ -123,7 +120,7 @@
       decor:[[6,3,"book"],[10,3,"book"],[6,11,"book"],[10,11,"book"]]
     }),
     
-    // FLOOR 5 (Heart)
+    // FLOOR 5
     makeFloor(5,"Heart of the Dungeon","The island's forgotten light",{
       ground:"#625d7d",groundAlt:"#746d91",wall:"#393651",wallTop:"#5b5678",water:"#3f6f91",accent:"#ffd88c"
     },"Reach the ancient heart. Its story is only beginning.",{

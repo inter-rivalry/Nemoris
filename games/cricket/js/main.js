@@ -5,6 +5,8 @@ import { setupCamera } from './camera.js';
 import { setupInput } from './input.js';
 import { updateGame } from './game.js';
 import { createBat } from '../batting/scripts/bat.js';
+import { createCricketBall } from '../ball/scripts/ball.js';
+import { setupBowling } from '../bowling/scripts/delivery.js';
 
 const container = document.getElementById('game-container');
 const loadingScreen = document.getElementById('loading-screen');
@@ -69,6 +71,12 @@ scene.add(camera);
 
 // Create first-person cricket bat
 window.cricketBat = createBat(camera);
+
+        // Cricket ball
+window.cricketBall = createCricketBall(scene);
+
+// Bowling controls
+setupBowling(window.cricketBall, gameState);
         // Player input
         setupInput(camera, renderer.domElement, gameState);
 
@@ -123,6 +131,9 @@ function animate() {
 
     if (window.cricketBat) {
         window.cricketBat.update(delta);
+    }
+    if (window.cricketBall) {
+        window.cricketBall.update(delta);
     }
 }
 

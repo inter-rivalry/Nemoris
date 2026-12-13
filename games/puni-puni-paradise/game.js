@@ -61,6 +61,11 @@ function loadData() {
       data.ownedCharacters = data.ownedCharacters || ['zen'];
     } catch(e) { console.log("Save corrupted."); }
   }
+  // FORCE HEALTH TO NEVER GO BELOW 1 ON THE ISLAND
+  if (data.inventory.health <= 0) {
+    data.inventory.health = 100;
+    localStorage.setItem('puniPuniSave', JSON.stringify(data));
+  }
 }
 function saveData() { localStorage.setItem('puniPuniSave', JSON.stringify(data)); }
 loadData();

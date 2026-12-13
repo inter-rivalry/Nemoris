@@ -106,17 +106,24 @@ export function createBat(camera) {
 
     // Keyboard and mouse controls
     window.addEventListener('keydown', event => {
-        if (event.code === 'Space' && !event.repeat) {
-            event.preventDefault();
-            swing();
-        }
-    });
+    if (
+        event.code === 'Space' &&
+        !event.repeat &&
+        window.cricketGameState?.started
+    ) {
+        event.preventDefault();
+        swing();
+    }
+});
 
-    window.addEventListener('mousedown', event => {
-        if (event.button === 0) {
-            swing();
-        }
-    });
+window.addEventListener('mousedown', event => {
+    if (
+        event.button === 0 &&
+        window.cricketGameState?.started
+    ) {
+        swing();
+    }
+});
 
     function update(delta) {
 

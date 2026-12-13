@@ -570,3 +570,155 @@ a {
     text-align: center;
   }
 }
+
+/* =================================
+   NEMORIS WATCH - MODALS
+================================= */
+
+.watch-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.82);
+  backdrop-filter: blur(9px);
+}
+
+.modal-box {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  padding: 32px;
+  background: linear-gradient(145deg,#101d30,#050a13);
+  border: 1px solid rgba(0,170,255,.4);
+  box-shadow: 0 20px 80px rgba(0,0,0,.65),
+              0 0 35px rgba(0,170,255,.1);
+  animation: modalEnter .25s ease;
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-close {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  background: transparent;
+  border: none;
+  color: #8d9caf;
+  font-size: 27px;
+}
+
+.modal-close:hover {
+  color: var(--cyan);
+}
+
+.modal-label {
+  color: var(--cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.modal-box h2 {
+  margin-top: 14px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 23px;
+}
+
+.modal-content {
+  margin-top: 15px;
+}
+
+.modal-content > p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.modal-field {
+  margin-top: 18px;
+}
+
+.modal-field label {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.modal-field input {
+  width: 100%;
+  padding: 14px;
+  background: #030811;
+  color: white;
+  border: 1px solid var(--border);
+  outline: none;
+  font-size: 16px;
+}
+
+.modal-field input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 15px rgba(0,170,255,.1);
+}
+
+.room-id-display {
+  padding: 15px;
+  background: rgba(0,170,255,.07);
+  border: 1px dashed var(--blue);
+  color: var(--cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.modal-primary {
+  width: 100%;
+  margin-top: 25px;
+  padding: 15px;
+  border: 1px solid var(--cyan);
+  background: linear-gradient(100deg,#007bc4,#00aaff);
+  color: white;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.modal-primary:hover {
+  box-shadow: 0 0 25px rgba(0,170,255,.3);
+}
+
+.modal-note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media(max-width: 480px) {
+  .modal-box {
+    padding: 25px 20px;
+  }
+}

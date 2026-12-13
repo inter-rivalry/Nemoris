@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
 
   function createModal(title, content) {
     document.querySelector(".watch-modal")?.remove();
@@ -29,11 +29,11 @@
   }
 
   function createRoom() {
-    const roomId = "NM-" + Math.random()
-      .toString(36).substring(2, 8).toUpperCase();
+    const roomId = "NM-" +
+      Math.random().toString(36).substring(2, 8).toUpperCase();
 
     const modal = createModal("Create your room", `
-      <p>Your watch party is ready to be configured.</p>
+      <p>Start a new watch party with your friends.</p>
 
       <div class="modal-field">
         <label>ROOM NAME</label>
@@ -47,7 +47,7 @@
       </div>
 
       <button class="modal-primary" id="confirmCreate">
-        CONTINUE →
+        CREATE ROOM →
       </button>
     `);
 
@@ -59,7 +59,17 @@
         return;
       }
 
-      modal.remove();
+      const room = {
+        id: roomId,
+        name,
+        createdAt: Date.now(),
+        source: null
+      };
+
+      localStorage.setItem(
+        "nemorisWatchCurrentRoom",
+        JSON.stringify(room)
+      );
 
       window.location.href =
         `room.html?id=${encodeURIComponent(roomId)}&name=${encodeURIComponent(name)}`;
@@ -68,12 +78,12 @@
 
   function joinRoom() {
     const modal = createModal("Join a room", `
-      <p>Enter the room ID shared by your friend.</p>
+      <p>Enter your friend's room ID.</p>
 
       <div class="modal-field">
         <label>ROOM ID</label>
         <input id="joinRoomId"
-          placeholder="Example: NM-ABC123"
+          placeholder="NM-ABC123"
           maxlength="9">
       </div>
 
@@ -97,21 +107,21 @@
   }
 
   function addWebsite() {
-    const modal = createModal("Add a video source", `
+    const modal = createModal("Watch a website", `
       <p>Paste a video URL from a supported website.</p>
 
       <div class="modal-field">
-        <label>VIDEO WEBSITE URL</label>
+        <label>VIDEO URL</label>
         <input id="videoUrl" type="url"
           placeholder="https://www.youtube.com/watch?v=...">
       </div>
 
       <button class="modal-primary" id="confirmVideo">
-        CONTINUE →
+        WATCH TOGETHER →
       </button>
 
       <p class="modal-note">
-        Not every website supports embedded playback.
+        Some websites don't allow embedded playback.
       </p>
     `);
 
@@ -122,10 +132,8 @@
         const url = new URL(value);
 
         if (!["http:", "https:"].includes(url.protocol)) {
-          throw new Error("Invalid protocol");
+          throw new Error("Invalid URL");
         }
-
-        modal.remove();
 
         window.location.href =
           `room.html?source=${encodeURIComponent(url.href)}`;
@@ -136,7 +144,7 @@
     };
   }
 
-  // BUTTON EVENTS
+  // DASHBOARD BUTTONS
 
   $("createRoomBtn")?.addEventListener("click", createRoom);
   $("openCreate")?.addEventListener("click", createRoom);
@@ -147,10 +155,22 @@
 
   $("openWebsite")?.addEventListener("click", addWebsite);
 
+  // NAVIGATION
+
   $("refreshRooms")?.addEventListener("click", () => {
-    alert("Public room discovery will be available after backend integration.");
+    alert("Public rooms will appear after backend integration.");
   });
 
-  console.log("NEMORIS WATCH initialized.");
+  document.querySelectorAll('.nav-links a[href^="#"]')
+    .forEach(link => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".nav-links a")
+          .forEach(item => item.classList.remove("active"));
+
+        link.classList.add("active");
+      });
+    });
+
+  console.log("NEMORIS WATCH dashboard ready.");
 
 })();

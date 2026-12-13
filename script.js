@@ -207,7 +207,7 @@ async function signup(){
     const { data, error } = await client.auth.signUp({
         email, password,
         options: {
-            emailRedirectTo: "https://inter-rivalry.github.io/Inter-Rivalry-BCU/",
+            emailRedirectTo: "https://inter-rivalry.github.io/Nemoris/",
             data: { full_name: name }
         }
     });

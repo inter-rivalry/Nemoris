@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#03050a">
+  <title>Watch Room | NEMORIS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="room-page">
+
+<header class="navbar">
+  <a href="index.html" class="brand">
+    <span class="brand-symbol">N</span>
+    NEMORIS <b>WATCH</b>
+  </a>
+
+  <div class="nav-right">
+    <span class="connection-status"><i></i> ROOM</span>
+    <button class="profile-btn">GUEST</button>
+  </div>
+</header>
+
+<main class="room-layout">
+
+  <section class="room-main">
+
+    <div class="room-heading">
+      <div>
+        <span class="section-label">WATCH PARTY</span>
+        <h1 id="roomTitle">Your Watch Room</h1>
+        <p>Room ID: <strong id="roomId">---</strong></p>
+      </div>
+
+      <button class="secondary-btn" id="shareRoom">
+        INVITE FRIENDS ↗
+      </button>
+    </div>
+
+    <div class="player-container">
+
+      <div class="player-screen" id="playerScreen">
+        <div class="player-placeholder" id="playerPlaceholder">
+          <div class="play-symbol">▶</div>
+          <h2>YOUR WATCH PARTY</h2>
+          <p>Add a video source to begin watching.</p>
+          <button class="primary-btn" id="addSourceBtn">
+            ADD VIDEO SOURCE
+          </button>
+        </div>
+
+        <div id="videoMount" class="video-mount"></div>
+      </div>
+
+      <div class="player-toolbar">
+        <span id="sourceStatus">NO VIDEO SOURCE</span>
+
+        <div>
+          <button id="fullscreenBtn">FULLSCREEN ⛶</button>
+          <button id="changeSourceBtn">CHANGE SOURCE ↗</button>
+        </div>
+      </div>
+
+    </div>
+
+    <section class="room-info">
+      <div>
+        <span class="section-label">ROOM STATUS</span>
+        <h3>Watching together</h3>
+      </div>
+
+      <div class="room-stats">
+        <span>● <strong id="viewerCount">1</strong> WATCHING</span>
+        <span id="hostStatus">GUEST ROOM</span>
+      </div>
+    </section>
+
+    <section class="source-panel">
+      <span class="section-label">MEDIA SOURCE</span>
+      <h3>Choose what to watch</h3>
+
+      <div class="source-options">
+        <button data-source="youtube">YouTube</button>
+        <button data-source="website">Website URL</button>
+        <button data-source="upload">Upload video</button>
+      </div>
+    </section>
+
+  </section>
+
+  <aside class="room-sidebar">
+
+    <div class="sidebar-tabs">
+      <button class="tab active" data-tab="chat">LIVE CHAT</button>
+      <button class="tab" data-tab="people">PEOPLE</button>
+    </div>
+
+    <div class="sidebar-content">
+
+      <section id="chatPanel" class="tab-panel active">
+
+        <div class="chat-heading">
+          <h3>Room chat</h3>
+          <span>LIVE</span>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="system-message">
+            Welcome to NEMORIS WATCH.
+          </div>
+        </div>
+
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput"
+            type="text"
+            maxlength="500"
+            placeholder="Send a message..."
+            autocomplete="off">
+
+          <button type="submit">➤</button>
+        </form>
+
+        <p class="chat-disclaimer">
+          Prototype chat: messages are currently local to this browser.
+        </p>
+
+      </section>
+
+      <section id="peoplePanel" class="tab-panel">
+
+        <div class="chat-heading">
+          <h3>Participants</h3>
+          <span id="peopleCount">1 MEMBER</span>
+        </div>
+
+        <div id="participantsList" class="participants-list">
+          <div class="participant">
+            <div class="participant-avatar">G</div>
+            <div>
+              <strong>You</strong>
+              <span>Room creator</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+  </aside>
+
+</main>
+
+<footer class="room-footer">
+  <span>NEMORIS WATCH</span>
+  <button id="leaveRoom">LEAVE ROOM ↗</button>
+</footer>
+
+<script src="js/app.js"></script>
+<script src="js/player.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/sources.js"></script>
+
+</body>
+</html>

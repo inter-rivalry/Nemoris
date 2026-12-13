@@ -249,7 +249,7 @@ async function forgotPassword(){
     const email = document.getElementById("loginEmail").value.trim();
     if(!email){ showMessage("Enter your email first."); return; }
     showMessage("Sending reset email...");
-    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: "https://inter-rivalry.github.io/Inter-Rivalry-BCU/" });
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: "https://inter-rivalry.github.io/Nemoris/" });
     if(error){ showMessage(error.message); return; }
     showMessage("Password reset email sent!");
 }
@@ -258,7 +258,7 @@ async function resendConfirmationEmail(){
     const email = document.getElementById("loginEmail").value.trim();
     if(!email){ showMessage("Enter your email first."); return; }
     showMessage("Sending confirmation email...");
-    const { error } = await client.auth.resend({ type: "signup", email, options: { emailRedirectTo: "https://inter-rivalry.github.io/Inter-Rivalry-BCU/" } });
+    const { error } = await client.auth.resend({ type: "signup", email, options: { emailRedirectTo: "https://inter-rivalry.github.io/Nemoris/" } });
     if(error){ showMessage(error.message); return; }
     showMessage("Confirmation email sent!");
 }

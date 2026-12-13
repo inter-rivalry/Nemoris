@@ -125,7 +125,7 @@
   const chestImage = new Image(); chestImage.src = "images/chest.png";
   const stairsImage = new Image(); stairsImage.src = "images/steps.png";
   const diamondImage = new Image(); diamondImage.src = "images/diamond.png";
-  const slimeImage = new Image(); slimeImage.src = "images/slime.png";
+  const slimeImage = new Image(); slimeImage.src = "images/boss-slime.png";
 
   // --- CHARACTER SYNC ---
   let sprite = new Image();

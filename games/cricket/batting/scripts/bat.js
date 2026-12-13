@@ -211,8 +211,14 @@ export function createBat(camera) {
     // FIRST-PERSON POSITION
     // =================================
 
-    batGroup.position.set(0.43, -0.38, -0.82);
-    batGroup.rotation.set(-0.08, -0.10, -0.10);
+    // Low cricket batting guard stance
+batGroup.position.set(0.42, -0.55, -0.78);
+
+batGroup.rotation.set(
+    -0.18,
+    -0.12,
+    0.42
+);
 
     camera.add(batGroup);
 

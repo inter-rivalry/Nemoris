@@ -1,0 +1,85 @@
+IR AI ADMIN — DEPLOYMENT GUIDE
+================================
+
+WHAT THIS ADDS
+- An ADMIN tab inside the existing IR AI Store page.
+- Owner-only access checked by the ir-ai-admin Edge Function.
+- Real usage metrics for the last 30 days.
+- Unique members, total requests, requests today, success rate, feature usage,
+  category usage, daily activity and average response time.
+- No shopping brief or free-text search prompt is stored in analytics.
+
+FILES
+1. index.html        -> replace the existing IR AI Store HTML page.
+2. store.js          -> replace the existing Store JavaScript.
+3. ir-ai/index.ts    -> replace the existing ir-ai Edge Function source.
+4. ir-ai-admin/index.ts -> create a NEW Edge Function folder and source.
+5. ir-ai-admin-setup.sql -> run once in Supabase SQL Editor.
+
+IMPORTANT AUTHENTICATION CHANGE
+The updated ir-ai Edge Function now verifies a signed-in Supabase session itself.
+The Store already checks for a signed-in session before making AI requests.
+Do not disable JWT verification for either function.
+
+STEP 1 — BACK UP
+Download/copy your current Store HTML, store.js and ir-ai/index.ts before replacing.
+Do not replace your main NEMORIS index.html. These files belong only to the IR AI Store.
+
+STEP 2 — DATABASE
+1. Open Supabase Dashboard for your existing project.
+2. Go to Authentication -> Users.
+3. Find the account that should own IR AI Admin and copy its User UID.
+4. Open the supplied ir-ai-admin-setup.sql.
+5. Replace YOUR_AUTH_USER_UUID_HERE with that exact UUID (keep the single quotes).
+6. Run the SQL in SQL Editor.
+Only your selected user UUID is inserted into the private owner table.
+
+STEP 3 — EDGE FUNCTION SECRETS
+In Supabase -> Edge Functions -> Secrets, confirm these exist:
+- GROQ_API_KEY (existing secret; keep it)
+- SUPABASE_URL (Supabase usually provides this automatically)
+- SUPABASE_SERVICE_ROLE_KEY (server-side secret; never put it in frontend code)
+
+Do not share or paste the service-role key into chat or GitHub.
+Do not create a second Gemini key. This feature continues to use GROQ_API_KEY.
+
+STEP 4 — DEPLOY FUNCTIONS
+A) Replace the existing function source:
+   supabase/functions/ir-ai/index.ts
+   with the supplied ir-ai/index.ts, then deploy the existing ir-ai function.
+
+B) Create a NEW function:
+   supabase/functions/ir-ai-admin/index.ts
+   with the supplied ir-ai-admin/index.ts, then deploy it.
+
+If using Supabase CLI:
+   supabase functions deploy ir-ai
+   supabase functions deploy ir-ai-admin
+
+Keep JWT verification enabled for both functions.
+
+STEP 5 — FRONTEND
+Replace only the IR AI Store page HTML and its ./store.js file with the supplied files.
+Keep the existing path relationship: index.html loads ./store.js.
+Do not replace the main NEMORIS website files.
+
+STEP 6 — TEST
+1. Sign into NEMORIS using the exact owner account UUID you inserted.
+2. Open IR AI Store and wait for the ADMIN tab to appear.
+3. Click ADMIN -> check the metrics.
+4. Run one ordinary IR AI shopping request.
+5. Return to ADMIN and press REFRESH DATA.
+6. Sign in using a different member account: ADMIN should remain hidden, and direct
+   calls to the admin Edge Function should be rejected with 403.
+
+DATA / LIMITATIONS
+- Existing AI usage from before this deployment cannot be reconstructed.
+- Analytics begin recording when the updated ir-ai function is deployed.
+- Dashboard currently reports a rolling 30-day period; the “today” count uses UTC.
+- The dashboard currently reports IR AI Store shopping-assistant requests. Other AI
+  features (quiz, fitness, Talent Arena, etc.) will appear only after their own
+  backend functions are instrumented with the same event schema.
+- The analytics query currently reads up to 10,000 events in the rolling 30-day window.
+  If usage grows beyond that, add server-side pagination/aggregation.
+- The member count is a count of distinct authenticated user IDs. It does not show
+  emails or private member search text.

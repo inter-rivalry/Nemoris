@@ -45,10 +45,56 @@
     window.location.href = `room.html?${params.toString()}`;
   }
 
+  function initializeRoom() {
+    const params = new URLSearchParams(window.location.search);
+    const roomId = params.get("id");
+    const roomName = params.get("name");
+
+    if (!roomId) {
+      alert("No room ID provided.");
+      window.location.replace("index.html");
+      return;
+    }
+
+    const storedRoom = getCurrentRoom();
+
+    const room = storedRoom?.id === roomId
+      ? storedRoom
+      : {
+          id: roomId,
+          name: roomName || "Watch Party",
+          host: false
+        };
+
+    document.getElementById("roomTitle").textContent = room.name;
+    document.getElementById("roomId").textContent = room.id;
+
+    return room;
+  }
+
+  function leaveRoom() {
+    if (!confirm("Are you sure you want to leave this room?")) {
+      return;
+    }
+
+    const currentRoom = getCurrentRoom();
+    const params = new URLSearchParams(window.location.search);
+    const roomId = params.get("id");
+
+    if (currentRoom?.id === roomId) {
+      localStorage.removeItem(ROOM_STORAGE_KEY);
+    }
+
+    window.location.replace("index.html");
+  }
+
   window.NemorisRoom = {
     createRoom,
     getCurrentRoom,
     openRoom,
-    generateRoomId
+    generateRoomId,
+    initializeRoom,
+    leaveRoom
   };
+
 })();

@@ -65,14 +65,7 @@ function createRoom() {
       return;
     }
 
-    const room = window.NemorisRoom.createRoom(name);
-    room.visibility = visibility;
-
-    localStorage.setItem(
-      "nemorisWatchCurrentRoom",
-      JSON.stringify(room)
-    );
-
+    const room = window.NemorisRoom.createRoom(name, visibility);
     window.NemorisRoom.openRoom(room);
   };
 }

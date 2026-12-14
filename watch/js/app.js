@@ -139,9 +139,62 @@ function createRoom() {
 
   $("openWebsite")?.addEventListener("click", addWebsite);
 
-  $("refreshRooms")?.addEventListener("click", () => {
-    alert("Public rooms will appear after backend integration.");
+  
+function renderPublicRooms() {
+  const container = $("roomsList");
+  if (!container || !window.NemorisRoom) return;
+
+  const rooms = window.NemorisRoom.getPublicRooms();
+
+  if (rooms.length === 0) {
+    container.className = "empty-rooms";
+    container.innerHTML = `
+      <div class="empty-icon">◉</div>
+      <h3>No public rooms yet</h3>
+      <p>Be the first to create a watch party.</p>
+      <button class="secondary-btn" id="emptyCreateBtn">
+        CREATE FIRST ROOM
+      </button>
+    `;
+
+    $("emptyCreateBtn")?.addEventListener("click", createRoom);
+    return;
+  }
+
+  container.className = "rooms-grid";
+
+  container.innerHTML = rooms.map(room => `
+    <div class="room-card">
+      <span class="room-visibility">PUBLIC</span>
+      <h3>${escapeHTML(room.name)}</h3>
+      <p>ROOM ID: ${escapeHTML(room.id)}</p>
+      <button class="primary-btn" data-room-id="${escapeHTML(room.id)}">
+        JOIN ROOM →
+      </button>
+    </div>
+  `).join("");
+
+  container.querySelectorAll("[data-room-id]").forEach(button => {
+    button.addEventListener("click", () => {
+      const room = rooms.find(item => item.id === button.dataset.roomId);
+      if (room) window.NemorisRoom.openRoom(room);
+    });
   });
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+$("refreshRooms")?.addEventListener("click", renderPublicRooms);
+renderPublicRooms();
+
 
   console.log("NEMORIS WATCH dashboard ready.");
 

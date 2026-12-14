@@ -28,38 +28,54 @@
     return modal;
   }
 
-  // CREATE ROOM
-  function createRoom() {
-    const modal = createModal("Create your room", `
-      <p>Create a private watch party with your friends.</p>
+  
+function createRoom() {
+  const modal = createModal("Create your room", `
+    <p>Set up your NEMORIS watch party.</p>
 
-      <div class="modal-field">
-        <label>ROOM NAME</label>
-        <input id="roomName" placeholder="Movie Night">
-      </div>
+    <div class="modal-field">
+      <label>ROOM NAME</label>
+      <input id="roomName" placeholder="Movie Night">
+    </div>
 
-      <button class="modal-primary" id="confirmCreate">
-        CREATE ROOM →
-      </button>
-    `);
+    <div class="modal-field">
+      <label>ROOM VISIBILITY</label>
+      <select id="roomVisibility">
+        <option value="private">PRIVATE — Invite only</option>
+        <option value="public">PUBLIC — Anyone can join</option>
+      </select>
+    </div>
 
-    modal.querySelector("#confirmCreate").onclick = () => {
-      const name = modal.querySelector("#roomName").value.trim();
+    <button class="modal-primary" id="confirmCreate">
+      CREATE ROOM →
+    </button>
+  `);
 
-      if (!name) {
-        alert("Please enter a room name.");
-        return;
-      }
+  modal.querySelector("#confirmCreate").onclick = () => {
+    const name = modal.querySelector("#roomName").value.trim();
+    const visibility = modal.querySelector("#roomVisibility").value;
 
-      if (!window.NemorisRoom) {
-        alert("Room module hasn't loaded. Please refresh.");
-        return;
-      }
+    if (!name) {
+      alert("Please enter a room name.");
+      return;
+    }
 
-      const room = window.NemorisRoom.createRoom(name);
-      window.NemorisRoom.openRoom(room);
-    };
-  }
+    if (!window.NemorisRoom) {
+      alert("Room module hasn't loaded.");
+      return;
+    }
+
+    const room = window.NemorisRoom.createRoom(name);
+    room.visibility = visibility;
+
+    localStorage.setItem(
+      "nemorisWatchCurrentRoom",
+      JSON.stringify(room)
+    );
+
+    window.NemorisRoom.openRoom(room);
+  };
+}
 
   // JOIN ROOM
   function joinRoom() {

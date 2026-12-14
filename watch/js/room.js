@@ -3,6 +3,7 @@
   "use strict";
 
   const ROOM_STORAGE_KEY = "nemorisWatchCurrentRoom";
+  const ROOMS_STORAGE_KEY = "nemorisWatchRooms";
 
   function generateRoomId() {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -15,15 +16,42 @@
     return id;
   }
 
-  function createRoom(roomName = "Untitled Room") {
+  function getRooms() {
+    try {
+      const rooms = JSON.parse(
+        localStorage.getItem(ROOMS_STORAGE_KEY)
+      );
+
+      return Array.isArray(rooms) ? rooms : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveRooms(rooms) {
+    localStorage.setItem(
+      ROOMS_STORAGE_KEY,
+      JSON.stringify(rooms)
+    );
+  }
+
+  function createRoom(roomName = "Untitled Room", visibility = "private") {
     const room = {
       id: generateRoomId(),
       name: roomName.trim() || "Untitled Room",
+      visibility: visibility === "public" ? "public" : "private",
       createdAt: Date.now(),
       host: true
     };
 
-    localStorage.setItem(ROOM_STORAGE_KEY, JSON.stringify(room));
+    const rooms = getRooms();
+    rooms.push(room);
+    saveRooms(rooms);
+
+    localStorage.setItem(
+      ROOM_STORAGE_KEY,
+      JSON.stringify(room)
+    );
 
     return room;
   }
@@ -34,6 +62,16 @@
     } catch {
       return null;
     }
+  }
+
+  function getPublicRooms() {
+    return getRooms().filter(room => room.visibility === "public");
+  }
+
+  function removeRoom(roomId) {
+    saveRooms(
+      getRooms().filter(room => room.id !== roomId)
+    );
   }
 
   function openRoom(room) {
@@ -82,6 +120,10 @@
     const roomId = params.get("id");
 
     if (currentRoom?.id === roomId) {
+      if (currentRoom.host) {
+        removeRoom(roomId);
+      }
+
       localStorage.removeItem(ROOM_STORAGE_KEY);
     }
 
@@ -91,6 +133,9 @@
   window.NemorisRoom = {
     createRoom,
     getCurrentRoom,
+    getRooms,
+    getPublicRooms,
+    removeRoom,
     openRoom,
     generateRoomId,
     initializeRoom,

@@ -80,6 +80,8 @@
     
     
     // FLOOR 3
+
+    // FLOOR 3
     makeFloor(3,"Sunken Hall","Water remembers every footstep",{
       ground:"#536b78",groundAlt:"#627e89",wall:"#344653",wallTop:"#536e7a",water:"#286f91",accent:"#8feaff"
     },"Cross the bridges, hit both switches, and avoid the spikes.",{
@@ -111,17 +113,16 @@
       switches:[[3,2],[22,20]],
 
       // Spikes along the bridge edges
-      // Permanent spikes directly on the 3-wide bridge
-spikes:[
-  [10,7],[11,7],[12,7],
-  [10,12],[11,12],[12,12],
-  [10,17],[11,17],[12,17]
-],
+      spikes:[
+        [9,6],[13,8],[9,11],[13,14],
+        [9,17],[13,19],[16,21],[19,23]
+      ],
 
       bubbles:[[3,10],[4,10],[9,10],[10,10],[15,10],[16,10],[21,10]],
       treasures:[[3,22],[22,2]],
       decor:[[3,3,"reed"],[22,22,"reed"]]
     }),
+
 
     
     // FLOOR 4

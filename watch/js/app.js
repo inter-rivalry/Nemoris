@@ -28,14 +28,20 @@
     return modal;
   }
 
+  // CREATE ROOM
   function createRoom() {
-  const roomName = prompt("Enter room name:");
+    const modal = createModal("Create your room", `
+      <p>Create a private watch party with your friends.</p>
 
-  if (roomName === null) return;
+      <div class="modal-field">
+        <label>ROOM NAME</label>
+        <input id="roomName" placeholder="Movie Night">
+      </div>
 
-  const room = window.NemorisRoom.createRoom(roomName);
-  window.NemorisRoom.openRoom(room);
-}
+      <button class="modal-primary" id="confirmCreate">
+        CREATE ROOM →
+      </button>
+    `);
 
     modal.querySelector("#confirmCreate").onclick = () => {
       const name = modal.querySelector("#roomName").value.trim();
@@ -45,32 +51,24 @@
         return;
       }
 
-      const room = {
-        id: roomId,
-        name,
-        createdAt: Date.now(),
-        source: null
-      };
+      if (!window.NemorisRoom) {
+        alert("Room module hasn't loaded. Please refresh.");
+        return;
+      }
 
-      localStorage.setItem(
-        "nemorisWatchCurrentRoom",
-        JSON.stringify(room)
-      );
-
-      window.location.href =
-        `room.html?id=${encodeURIComponent(roomId)}&name=${encodeURIComponent(name)}`;
+      const room = window.NemorisRoom.createRoom(name);
+      window.NemorisRoom.openRoom(room);
     };
   }
 
+  // JOIN ROOM
   function joinRoom() {
     const modal = createModal("Join a room", `
       <p>Enter your friend's room ID.</p>
 
       <div class="modal-field">
         <label>ROOM ID</label>
-        <input id="joinRoomId"
-          placeholder="NM-ABC123"
-          maxlength="9">
+        <input id="joinRoomId" placeholder="NM-ABC123" maxlength="9">
       </div>
 
       <button class="modal-primary" id="confirmJoin">
@@ -79,36 +77,30 @@
     `);
 
     modal.querySelector("#confirmJoin").onclick = () => {
-      const id = modal.querySelector("#joinRoomId")
-        .value.trim().toUpperCase();
+      const id = modal.querySelector("#joinRoomId").value.trim().toUpperCase();
 
       if (!/^NM-[A-Z0-9]{6}$/.test(id)) {
         alert("Please enter a valid room ID.");
         return;
       }
 
-      window.location.href =
-        `room.html?id=${encodeURIComponent(id)}`;
+      window.location.href = `room.html?id=${encodeURIComponent(id)}`;
     };
   }
 
+  // WATCH WEBSITE
   function addWebsite() {
     const modal = createModal("Watch a website", `
       <p>Paste a video URL from a supported website.</p>
 
       <div class="modal-field">
         <label>VIDEO URL</label>
-        <input id="videoUrl" type="url"
-          placeholder="https://www.youtube.com/watch?v=...">
+        <input id="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
       </div>
 
       <button class="modal-primary" id="confirmVideo">
         WATCH TOGETHER →
       </button>
-
-      <p class="modal-note">
-        Some websites don't allow embedded playback.
-      </p>
     `);
 
     modal.querySelector("#confirmVideo").onclick = () => {
@@ -121,17 +113,14 @@
           throw new Error("Invalid URL");
         }
 
-        window.location.href =
-          `room.html?source=${encodeURIComponent(url.href)}`;
-
+        window.location.href = `room.html?source=${encodeURIComponent(url.href)}`;
       } catch {
         alert("Please enter a valid website URL.");
       }
     };
   }
 
-  // DASHBOARD BUTTONS
-
+  // BUTTON EVENTS
   $("createRoomBtn")?.addEventListener("click", createRoom);
   $("openCreate")?.addEventListener("click", createRoom);
   $("emptyCreateBtn")?.addEventListener("click", createRoom);
@@ -141,21 +130,9 @@
 
   $("openWebsite")?.addEventListener("click", addWebsite);
 
-  // NAVIGATION
-
   $("refreshRooms")?.addEventListener("click", () => {
     alert("Public rooms will appear after backend integration.");
   });
-
-  document.querySelectorAll('.nav-links a[href^="#"]')
-    .forEach(link => {
-      link.addEventListener("click", () => {
-        document.querySelectorAll(".nav-links a")
-          .forEach(item => item.classList.remove("active"));
-
-        link.classList.add("active");
-      });
-    });
 
   console.log("NEMORIS WATCH dashboard ready.");
 

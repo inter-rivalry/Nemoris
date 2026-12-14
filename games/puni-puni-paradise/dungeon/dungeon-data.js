@@ -78,34 +78,49 @@
       decor:[[3,3,"crystal"],[20,20,"crystal"]]
     }),
     
+    
     // FLOOR 3
     makeFloor(3,"Sunken Hall","Water remembers every footstep",{
       ground:"#536b78",groundAlt:"#627e89",wall:"#344653",wallTop:"#536e7a",water:"#286f91",accent:"#8feaff"
     },"Cross the bridges, hit both switches, and avoid the spikes.",{
       start:[2,2], stairs:[22,22],
-      
-      // Make only the inside tiles water (not the outer walls)
+
+      // Entire floor filled with water
       water:Array.from({length: (SIZE-2)*(SIZE-2)}, (_, i) => {
         const x = (i % (SIZE-2)) + 1;
         const y = Math.floor(i / (SIZE-2)) + 1;
         return [x, y];
       }),
-      
-      // 3-wide bridges
+
+      // Continuous 3-block-wide bridge from start to stairs
       bridges:[
-        [6,12],[7,12],[8,12], 
-        [12,2],[12,3],[12,4],[12,12],[12,13],[12,14],[12,20],[12,21],[12,22], 
-        [18,12],[18,13],[18,14] 
+        // Starting horizontal connection
+        ...Array.from({length:10},(_,i)=>[i+1,2]),
+
+        // Main vertical bridge
+        ...Array.from({length:20},(_,i)=>[10, i+2]),
+        ...Array.from({length:20},(_,i)=>[11, i+2]),
+        ...Array.from({length:20},(_,i)=>[12, i+2]),
+
+        // Connect to stairs
+        ...Array.from({length:11},(_,i)=>[12+i,21]),
+        ...Array.from({length:11},(_,i)=>[12+i,22]),
+        ...Array.from({length:11},(_,i)=>[12+i,23])
       ],
-      
-      switches:[[3,2], [22,20]],
-      
-      spikes:[[18,11], [18,15], [18,16], [18,18], [18,20], [18,21]],
-      
+
+      switches:[[3,2],[22,20]],
+
+      // Spikes along the bridge edges
+      spikes:[
+        [9,6],[13,8],[9,11],[13,14],
+        [9,17],[13,19],[16,21],[19,23]
+      ],
+
       bubbles:[[3,10],[4,10],[9,10],[10,10],[15,10],[16,10],[21,10]],
       treasures:[[3,22],[22,2]],
       decor:[[3,3,"reed"],[22,22,"reed"]]
     }),
+
     
     // FLOOR 4
     makeFloor(4,"Forgotten Library","Dusty pages hold a sleeping light",{

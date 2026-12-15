@@ -30,16 +30,16 @@
         document.getElementById("participantsList");
 
       if (participantsList) {
-        const nameElement = participantsList.querySelector("strong");
-        if (nameElement && nameElement.textContent.trim() === "You") {
-          nameElement.textContent = name;
-        }
+        const nameElement = participantsList.querySelector(".participant strong");
+        if (nameElement) {
+           nameElement.textContent = name;
+          }
 
-        const avatar = participantsList.firstElementChild;
-        if (avatar) {
-          avatar.textContent = name.charAt(0).toUpperCase();
-        }
-      }
+         const avatar = participantsList.querySelector(".participant-avatar");
+         if (avatar) {
+           avatar.textContent = name.charAt(0).toUpperCase();
+          }
+       }
 
     } catch (error) {
       console.error("WATCH identity error:", error);

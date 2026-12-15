@@ -6,7 +6,7 @@
 
   let currentPlayer = null;
 
-  function showPlaceholder(message = "YOUR WATCH PARTY STARTS HERE") {
+  function showPlaceholder() {
     const mount = $("videoMount");
     const placeholder = $("playerPlaceholder");
 
@@ -24,11 +24,12 @@
       const url = new URL(value);
       let id = "";
 
-      if (url.hostname.includes("youtu.be")) {
+      if (url.hostname === "youtu.be") {
         id = url.pathname.slice(1);
       } else if (
-        url.hostname.includes("youtube.com") ||
-        url.hostname.includes("youtube-nocookie.com")
+        ["youtube.com", "www.youtube.com",
+         "m.youtube.com", "youtube-nocookie.com",
+         "www.youtube-nocookie.com"].includes(url.hostname)
       ) {
         id = url.searchParams.get("v") || "";
 
@@ -85,6 +86,48 @@
     return true;
   }
 
+  function loadWebsite(value) {
+    let url;
+
+    try {
+      url = new URL(value);
+    } catch {
+      alert("Please enter a valid website URL.");
+      return false;
+    }
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      alert("Only HTTP and HTTPS websites are supported.");
+      return false;
+    }
+
+    const mount = $("videoMount");
+    const placeholder = $("playerPlaceholder");
+
+    mount.innerHTML = "";
+
+    const iframe = document.createElement("iframe");
+
+    iframe.src = url.href;
+    iframe.title = "NEMORIS WATCH Website Player";
+    iframe.allowFullscreen = true;
+    iframe.allow = "autoplay; fullscreen; picture-in-picture";
+
+    mount.appendChild(iframe);
+
+    mount.style.display = "block";
+    placeholder.style.display = "none";
+
+    currentPlayer = {
+      type: "website",
+      url: url.href
+    };
+
+    $("sourceStatus").textContent = "WEBSITE SOURCE";
+
+    return true;
+  }
+
   function initializePlayer() {
     showPlaceholder();
     console.log("NEMORIS WATCH player initialized.");
@@ -94,6 +137,7 @@
     initializePlayer,
     showPlaceholder,
     loadYouTube,
+    loadWebsite,
     getCurrentPlayer: () => currentPlayer
   };
 

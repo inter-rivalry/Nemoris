@@ -8,20 +8,81 @@
 
   function showPlaceholder(message = "YOUR WATCH PARTY STARTS HERE") {
     const mount = $("videoMount");
-    if (!mount) return;
+    const placeholder = $("playerPlaceholder");
+
+    if (!mount || !placeholder) return;
 
     mount.innerHTML = "";
+    mount.style.display = "none";
+    placeholder.style.display = "flex";
 
-    const placeholder = document.createElement("div");
-    placeholder.className = "player-placeholder";
-    placeholder.textContent = message;
-
-    mount.appendChild(placeholder);
     currentPlayer = null;
   }
 
-  function getCurrentPlayer() {
-    return currentPlayer;
+  function extractYouTubeId(value) {
+    try {
+      const url = new URL(value);
+      let id = "";
+
+      if (url.hostname.includes("youtu.be")) {
+        id = url.pathname.slice(1);
+      } else if (
+        url.hostname.includes("youtube.com") ||
+        url.hostname.includes("youtube-nocookie.com")
+      ) {
+        id = url.searchParams.get("v") || "";
+
+        if (!id && url.pathname.startsWith("/embed/")) {
+          id = url.pathname.split("/")[2];
+        }
+
+        if (!id && url.pathname.startsWith("/shorts/")) {
+          id = url.pathname.split("/")[2];
+        }
+      }
+
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function loadYouTube(value) {
+    const videoId = extractYouTubeId(value);
+
+    if (!videoId) {
+      alert("Please enter a valid YouTube video URL.");
+      return false;
+    }
+
+    const mount = $("videoMount");
+    const placeholder = $("playerPlaceholder");
+
+    mount.innerHTML = "";
+
+    const iframe = document.createElement("iframe");
+
+    iframe.src =
+      `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+
+    iframe.title = "NEMORIS WATCH YouTube Player";
+    iframe.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+
+    mount.appendChild(iframe);
+
+    mount.style.display = "block";
+    placeholder.style.display = "none";
+
+    currentPlayer = {
+      type: "youtube",
+      videoId
+    };
+
+    $("sourceStatus").textContent = "YOUTUBE VIDEO";
+
+    return true;
   }
 
   function initializePlayer() {
@@ -32,7 +93,8 @@
   window.NemorisPlayer = {
     initializePlayer,
     showPlaceholder,
-    getCurrentPlayer
+    loadYouTube,
+    getCurrentPlayer: () => currentPlayer
   };
 
 })();

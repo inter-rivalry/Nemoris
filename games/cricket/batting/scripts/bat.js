@@ -288,7 +288,7 @@ batGroup.rotation.x =
     restingRotation.x - swingAngle * 0.15;
 
 batGroup.rotation.y =
-    restingRotation.y - swingAngle * 1.75;
+    restingRotation.y - swingAngle * 1.25;
 
 batGroup.rotation.z =
     restingRotation.z;

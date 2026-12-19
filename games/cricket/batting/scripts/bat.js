@@ -232,12 +232,50 @@ export function createBat(camera) {
     // SWING ANIMATION
     // =================================
 
+   
+    // =================================
+    // BACKLIFT → FORWARD SWING → FOLLOW THROUGH
+    // =================================
+
     let swinging = false;
     let swingTime = 0;
 
-    const swingDuration = 0.38;
+    const swingDuration = 0.65;
 
+    const restingPosition = batGroup.position.clone();
     const restingRotation = batGroup.rotation.clone();
+
+    const backliftPosition = restingPosition.clone().add(
+        new THREE.Vector3(-0.12, 0.13, -0.12)
+    );
+
+    const backliftRotation = restingRotation.clone();
+    backliftRotation.x -= 0.30;
+    backliftRotation.z -= 0.18;
+
+    const contactPosition = restingPosition.clone().add(
+        new THREE.Vector3(0.02, -0.08, 0.48)
+    );
+
+    const contactRotation = restingRotation.clone();
+    contactRotation.x += 0.85;
+    contactRotation.z += 0.08;
+
+    const followPosition = restingPosition.clone().add(
+        new THREE.Vector3(0.08, 0.12, 0.35)
+    );
+
+    const followRotation = restingRotation.clone();
+    followRotation.x += 1.15;
+    followRotation.z += 0.15;
+
+    function smoothStep(t) {
+        return t * t * (3 - 2 * t);
+    }
+
+    function interpolateVector(a, b, t) {
+        return a.clone().lerp(b, smoothStep(t));
+    }
 
     function swing() {
 
@@ -280,26 +318,98 @@ export function createBat(camera) {
             1
         );
 
-        const smooth = progress * progress * (3 - 2 * progress);
-        const swingAngle = Math.sin(smooth * Math.PI);
+        if (progress < 0.28) {
 
-        // Forward batting swing
-batGroup.rotation.x =
-    restingRotation.x - swingAngle * 0.15;
+            // Phase 1: Backlift
+            const t = progress / 0.28;
 
-batGroup.rotation.y =
-    restingRotation.y - swingAngle * 1.25;
+            batGroup.position.copy(
+                interpolateVector(restingPosition, backliftPosition, t)
+            );
 
-batGroup.rotation.z =
-    restingRotation.z;
+            batGroup.rotation.set(
+                THREE.MathUtils.lerp(
+                    restingRotation.x,
+                    backliftRotation.x,
+                    smoothStep(t)
+                ),
+                THREE.MathUtils.lerp(
+                    restingRotation.y,
+                    backliftRotation.y,
+                    smoothStep(t)
+                ),
+                THREE.MathUtils.lerp(
+                    restingRotation.z,
+                    backliftRotation.z,
+                    smoothStep(t)
+                )
+            );
+
+        } else if (progress < 0.68) {
+
+            // Phase 2: Forward downswing
+            const t = (progress - 0.28) / 0.40;
+
+            batGroup.position.copy(
+                interpolateVector(backliftPosition, contactPosition, t)
+            );
+
+            batGroup.rotation.set(
+                THREE.MathUtils.lerp(
+                    backliftRotation.x,
+                    contactRotation.x,
+                    smoothStep(t)
+                ),
+                THREE.MathUtils.lerp(
+                    backliftRotation.y,
+                    contactRotation.y,
+                    smoothStep(t)
+                ),
+                THREE.MathUtils.lerp(
+                    backliftRotation.z,
+                    contactRotation.z,
+                    smoothStep(t)
+                )
+            );
+
+        } else {
+
+            // Phase 3: Follow-through
+            const t = (progress - 0.68) / 0.32;
+
+            batGroup.position.copy(
+                interpolateVector(contactPosition, followPosition, t)
+            );
+
+            batGroup.rotation.set(
+                THREE.MathUtils.lerp(
+                    contactRotation.x,
+                    followRotation.x,
+                    smoothStep(t)
+                ),
+                THREE.MathUtils.lerp(
+                    contactRotation.y,
+                    followRotation.y,
+                    smoothStep(t)
+                ),
+                THREE.MathUtils.lerp(
+                    contactRotation.z,
+                    followRotation.z,
+                    smoothStep(t)
+                )
+            );
+        }
 
         if (progress >= 1) {
+
             swinging = false;
+
+            batGroup.position.copy(restingPosition);
             batGroup.rotation.copy(restingRotation);
         }
     }
 
-    console.log('PROJECT CRICKET: Bat orientation updated.');
+    console.log('PROJECT CRICKET: Forward batting swing loaded.');
 
     return {
         update,

@@ -5,6 +5,31 @@ export function createBat(camera) {
 
     const batGroup = new THREE.Group();
 
+    const woodMaterial = new THREE.MeshStandardMaterial({
+        color: 0xd9ad68,
+        roughness: 0.7
+    });
+
+    const handleMaterial = new THREE.MeshStandardMaterial({
+        color: 0x26252b,
+        roughness: 0.9
+    });
+
+    const gripMaterial = new THREE.MeshStandardMaterial({
+        color: 0x1689c9,
+        roughness: 0.85
+    });
+
+    const gloveMaterial = new THREE.MeshStandardMaterial({
+        color: 0xf0f2f4,
+        roughness: 0.9
+    });
+
+    const gloveAccent = new THREE.MeshStandardMaterial({
+        color: 0x1689c9,
+        roughness: 0.8
+    });
+
     // =================================
     // BAT BLADE
     // =================================
@@ -32,44 +57,44 @@ export function createBat(camera) {
 
     const blade = new THREE.Mesh(
         bladeGeometry,
-        new THREE.MeshStandardMaterial({
-            color: 0xd9ad68,
-            roughness: 0.7
-        })
+        woodMaterial
     );
 
     blade.position.z = -0.025;
     blade.castShadow = true;
+
     batGroup.add(blade);
 
     // =================================
-    // BAT HANDLE
+    // HANDLE - ABOVE THE BLADE
     // =================================
 
     const handle = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.035, 0.035, 0.48, 12),
-        new THREE.MeshStandardMaterial({
-            color: 0x26252b,
-            roughness: 0.9
-        })
+        new THREE.CylinderGeometry(
+            0.035,
+            0.035,
+            0.48,
+            16
+        ),
+        handleMaterial
     );
 
-    handle.position.y = 0.31;
+    handle.position.set(0, 0.31, 0);
     batGroup.add(handle);
 
     // =================================
-    // HANDLE GRIP
+    // GRIP
     // =================================
-
-    const gripMaterial = new THREE.MeshStandardMaterial({
-        color: 0x1689c9,
-        roughness: 0.85
-    });
 
     for (let i = 0; i < 5; i++) {
 
         const band = new THREE.Mesh(
-            new THREE.TorusGeometry(0.035, 0.008, 6, 12),
+            new THREE.TorusGeometry(
+                0.035,
+                0.008,
+                6,
+                16
+            ),
             gripMaterial
         );
 
@@ -80,30 +105,14 @@ export function createBat(camera) {
     }
 
     // =================================
-    // GLOVE MATERIALS
-    // =================================
-
-    const gloveMaterial = new THREE.MeshStandardMaterial({
-        color: 0xf0f2f4,
-        roughness: 0.9
-    });
-
-    const gloveAccent = new THREE.MeshStandardMaterial({
-        color: 0x1689c9,
-        roughness: 0.8
-    });
-
-    // =================================
-    // CREATE BATTER GLOVES
+    // GLOVES
     // =================================
 
     function createGlove(yPosition, flip = false) {
 
         const glove = new THREE.Group();
-
         const direction = flip ? -1 : 1;
 
-        // Palm
         const palm = new THREE.Mesh(
             new THREE.SphereGeometry(0.105, 16, 12),
             gloveMaterial
@@ -111,9 +120,9 @@ export function createBat(camera) {
 
         palm.scale.set(1.05, 0.85, 0.65);
         palm.position.set(0.015 * direction, 0, 0.015);
+
         glove.add(palm);
 
-        // Four fingers
         for (let i = 0; i < 4; i++) {
 
             const finger = new THREE.Mesh(
@@ -122,6 +131,7 @@ export function createBat(camera) {
             );
 
             finger.rotation.z = Math.PI / 2;
+
             finger.position.set(
                 -0.065 * direction,
                 0.045 - i * 0.04,
@@ -131,7 +141,6 @@ export function createBat(camera) {
             glove.add(finger);
         }
 
-        // Thumb
         const thumb = new THREE.Mesh(
             new THREE.CapsuleGeometry(0.025, 0.065, 4, 8),
             gloveMaterial
@@ -142,7 +151,6 @@ export function createBat(camera) {
 
         glove.add(thumb);
 
-        // Wrist cuff
         const cuff = new THREE.Mesh(
             new THREE.BoxGeometry(0.15, 0.065, 0.09),
             gloveAccent
@@ -151,7 +159,6 @@ export function createBat(camera) {
         cuff.position.y = -0.105;
         glove.add(cuff);
 
-        // Small glove padding
         const padding = new THREE.Mesh(
             new THREE.BoxGeometry(0.10, 0.025, 0.025),
             gloveAccent
@@ -160,12 +167,7 @@ export function createBat(camera) {
         padding.position.set(0, 0.065, 0.065);
         glove.add(padding);
 
-        glove.position.set(
-            0,
-            yPosition,
-            0
-        );
-
+        glove.position.set(0, yPosition, 0);
         glove.scale.setScalar(0.75);
 
         batGroup.add(glove);
@@ -173,9 +175,9 @@ export function createBat(camera) {
         return glove;
     }
 
-    // Two hands holding the handle
-    const lowerHand = createGlove(0.20);
-    const upperHand = createGlove(0.38, true);
+    // Hands close together around handle
+    createGlove(0.20);
+    createGlove(0.38, true);
 
     // =================================
     // FOREARM SLEEVES
@@ -208,17 +210,21 @@ export function createBat(camera) {
     createSleeve(0.56);
 
     // =================================
-    // FIRST-PERSON POSITION
+    // FIRST PERSON POSITION
     // =================================
 
-    // Low cricket batting guard stance
-batGroup.position.set(0.42, -0.55, -0.78);
+    batGroup.position.set(
+        0.42,
+        -0.55,
+        -0.78
+    );
 
-batGroup.rotation.set(
-    -0.18,
-    -0.12,
-    0.42
-);
+    // Blade down, handle above
+    batGroup.rotation.set(
+        -0.18,
+        -0.12,
+        0.42
+    );
 
     camera.add(batGroup);
 
@@ -287,13 +293,12 @@ batGroup.rotation.set(
             restingRotation.y + swingAngle * 0.35;
 
         if (progress >= 1) {
-
             swinging = false;
             batGroup.rotation.copy(restingRotation);
         }
     }
 
-    console.log('PROJECT CRICKET: Bat, gloves and batting stance loaded.');
+    console.log('PROJECT CRICKET: Bat orientation updated.');
 
     return {
         update,

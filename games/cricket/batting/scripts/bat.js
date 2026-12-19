@@ -285,10 +285,10 @@ export function createBat(camera) {
 
         // Forward batting swing
 batGroup.rotation.x =
-    restingRotation.x - swingAngle * 1.25;
+    restingRotation.x - swingAngle * 0.15;
 
 batGroup.rotation.y =
-    restingRotation.y - swingAngle * 0.15;
+    restingRotation.y - swingAngle * 1.75;
 
 batGroup.rotation.z =
     restingRotation.z;

@@ -4,6 +4,8 @@ import * as THREE from 'three';
 export function createBat(camera) {
 
     const batGroup = new THREE.Group();
+    const bladePivot = new THREE.Group();
+    batGroup.add(bladePivot);
 
     const woodMaterial = new THREE.MeshStandardMaterial({
         color: 0xd9ad68,
@@ -64,6 +66,8 @@ export function createBat(camera) {
     blade.castShadow = true;
 
     batGroup.add(blade);
+    bladePivot.add(blade);
+    bladePivot.position.set(0, 0.08, 0);
 
     // =================================
     // HANDLE - ABOVE THE BLADE
@@ -232,53 +236,18 @@ export function createBat(camera) {
     // SWING ANIMATION
     // =================================
 
-   
     // =================================
-    // BACKLIFT → FORWARD SWING → FOLLOW THROUGH
+    // WRIST-DRIVEN BAT SWING
     // =================================
 
     let swinging = false;
     let swingTime = 0;
 
-    const swingDuration = 0.65;
+    const swingDuration = 0.42;
 
-    const restingPosition = batGroup.position.clone();
-    const restingRotation = batGroup.rotation.clone();
-
-    const backliftPosition = restingPosition.clone().add(
-        new THREE.Vector3(-0.12, 0.13, -0.12)
-    );
-
-    const backliftRotation = restingRotation.clone();
-    backliftRotation.x -= 0.30;
-    backliftRotation.z -= 0.18;
-
-    const contactPosition = restingPosition.clone().add(
-        new THREE.Vector3(0.02, -0.08, 0.48)
-    );
-
-    const contactRotation = restingRotation.clone();
-    contactRotation.x += 0.85;
-    contactRotation.z += 0.08;
-
-    const followPosition = restingPosition.clone().add(
-        new THREE.Vector3(0.08, 0.12, 0.35)
-    );
-
-    const followRotation = restingRotation.clone();
-    followRotation.x += 1.15;
-    followRotation.z += 0.15;
-
-    function smoothStep(t) {
-        return t * t * (3 - 2 * t);
-    }
-
-    function interpolateVector(a, b, t) {
-        return a.clone().lerp(b, smoothStep(t));
-    }
+    const restingBladeRotation = bladePivot.rotation.clone();
 
     function swing() {
-
         if (swinging) return;
 
         swinging = true;
@@ -286,7 +255,6 @@ export function createBat(camera) {
     }
 
     window.addEventListener('keydown', event => {
-
         if (
             event.code === 'Space' &&
             !event.repeat &&
@@ -298,7 +266,6 @@ export function createBat(camera) {
     });
 
     window.addEventListener('mousedown', event => {
-
         if (
             event.button === 0 &&
             window.cricketGameState?.started
@@ -308,7 +275,6 @@ export function createBat(camera) {
     });
 
     function update(delta) {
-
         if (!swinging) return;
 
         swingTime += delta;
@@ -318,102 +284,27 @@ export function createBat(camera) {
             1
         );
 
-        if (progress < 0.28) {
+        const swingAmount = Math.sin(progress * Math.PI);
 
-            // Phase 1: Backlift
-            const t = progress / 0.28;
+        // Rotate blade forward around wrist pivot
+        bladePivot.rotation.x =
+            restingBladeRotation.x + swingAmount * 1.25;
 
-            batGroup.position.copy(
-                interpolateVector(restingPosition, backliftPosition, t)
-            );
-
-            batGroup.rotation.set(
-                THREE.MathUtils.lerp(
-                    restingRotation.x,
-                    backliftRotation.x,
-                    smoothStep(t)
-                ),
-                THREE.MathUtils.lerp(
-                    restingRotation.y,
-                    backliftRotation.y,
-                    smoothStep(t)
-                ),
-                THREE.MathUtils.lerp(
-                    restingRotation.z,
-                    backliftRotation.z,
-                    smoothStep(t)
-                )
-            );
-
-        } else if (progress < 0.68) {
-
-            // Phase 2: Forward downswing
-            const t = (progress - 0.28) / 0.40;
-
-            batGroup.position.copy(
-                interpolateVector(backliftPosition, contactPosition, t)
-            );
-
-            batGroup.rotation.set(
-                THREE.MathUtils.lerp(
-                    backliftRotation.x,
-                    contactRotation.x,
-                    smoothStep(t)
-                ),
-                THREE.MathUtils.lerp(
-                    backliftRotation.y,
-                    contactRotation.y,
-                    smoothStep(t)
-                ),
-                THREE.MathUtils.lerp(
-                    backliftRotation.z,
-                    contactRotation.z,
-                    smoothStep(t)
-                )
-            );
-
-        } else {
-
-            // Phase 3: Follow-through
-            const t = (progress - 0.68) / 0.32;
-
-            batGroup.position.copy(
-                interpolateVector(contactPosition, followPosition, t)
-            );
-
-            batGroup.rotation.set(
-                THREE.MathUtils.lerp(
-                    contactRotation.x,
-                    followRotation.x,
-                    smoothStep(t)
-                ),
-                THREE.MathUtils.lerp(
-                    contactRotation.y,
-                    followRotation.y,
-                    smoothStep(t)
-                ),
-                THREE.MathUtils.lerp(
-                    contactRotation.z,
-                    followRotation.z,
-                    smoothStep(t)
-                )
-            );
-        }
+        bladePivot.rotation.z =
+            restingBladeRotation.z - swingAmount * 0.12;
 
         if (progress >= 1) {
-
             swinging = false;
-
-            batGroup.position.copy(restingPosition);
-            batGroup.rotation.copy(restingRotation);
+            bladePivot.rotation.copy(restingBladeRotation);
         }
     }
 
-    console.log('PROJECT CRICKET: Forward batting swing loaded.');
+    console.log('PROJECT CRICKET: Wrist-driven bat swing loaded.');
 
     return {
         update,
         swing,
-        batGroup
+        batGroup,
+        bladePivot
     };
 }

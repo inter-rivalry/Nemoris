@@ -283,14 +283,15 @@ export function createBat(camera) {
         const smooth = progress * progress * (3 - 2 * progress);
         const swingAngle = Math.sin(smooth * Math.PI);
 
-        batGroup.rotation.z =
-            restingRotation.z - swingAngle * 1.35;
+        // Forward batting swing
+batGroup.rotation.x =
+    restingRotation.x - swingAngle * 1.25;
 
-        batGroup.rotation.x =
-            restingRotation.x - swingAngle * 0.75;
+batGroup.rotation.y =
+    restingRotation.y - swingAngle * 0.15;
 
-        batGroup.rotation.y =
-            restingRotation.y + swingAngle * 0.35;
+batGroup.rotation.z =
+    restingRotation.z;
 
         if (progress >= 1) {
             swinging = false;

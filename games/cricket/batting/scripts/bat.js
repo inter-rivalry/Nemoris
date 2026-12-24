@@ -299,19 +299,19 @@ export function createBat(camera) {
 
         // HANDS AND HANDLE MOVE TOGETHER
         gripGroup.position.x =
-            restingGripPosition.x + swingAmount * 0.025;
+            restingGripPosition.x + swingAmount * 0.045;
 
         gripGroup.position.y =
-            restingGripPosition.y + swingAmount * 0.035;
+            restingGripPosition.y + swingAmount * 0.075;
 
         gripGroup.position.z =
-            restingGripPosition.z - swingAmount * 0.07;
+            restingGripPosition.z - swingAmount * 0.14;
 
         gripGroup.rotation.x =
-            restingGripRotation.x + swingAmount * 0.16;
+            restingGripRotation.x + swingAmount * 0.42;
 
         gripGroup.rotation.z =
-            restingGripRotation.z - swingAmount * 0.06;
+            restingGripRotation.z - swingAmount * 0.18;
 
         // WOODEN BLADE SWING
         bladePivot.rotation.x =

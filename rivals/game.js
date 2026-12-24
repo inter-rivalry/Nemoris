@@ -866,44 +866,46 @@ class LobbyPreview {
     if (group.userData.anim) group.userData.anim.spawnTimer = 0;
     this.model = group; this.scene.add(group);
   }
-  _poseRightArmDown() {
+  _poseRightArmStraightOut() {
     const rig = this.model?.userData?.weaponRig;
     const arm = rig?.rightArm;
     if (!arm) return;
 
-    // Restore the authored pose first, then solve the right arm to a target
-    // beside the hip. This keeps the pose stable instead of accumulating turns.
+    // Reset to the GLB's bind pose before solving so rotations never accumulate.
     arm.upper.quaternion.copy(arm.baseUpper);
     arm.forearm.quaternion.copy(arm.baseForearm);
     arm.hand.quaternion.copy(arm.baseHand);
     this.model.updateWorldMatrix(true, true);
 
     const shoulder = arm.upper.getWorldPosition(new THREE.Vector3());
-    const elbow = arm.forearm.getWorldPosition(new THREE.Vector3());
-    const wrist = arm.hand.getWorldPosition(new THREE.Vector3());
-    const outward = elbow.clone().sub(shoulder);
-    outward.y = 0;
-    if (outward.lengthSq() < 1e-6) outward.set(1, 0, 0);
-    outward.normalize();
+    const elbowNow = arm.forearm.getWorldPosition(new THREE.Vector3());
+    const wristNow = arm.hand.getWorldPosition(new THREE.Vector3());
+    const upperLen = Math.max(1e-4, shoulder.distanceTo(elbowNow));
+    const foreLen = Math.max(1e-4, elbowNow.distanceTo(wristNow));
 
-    // Right hand rests beside the thigh: arm down, slightly away from torso.
-    const target = shoulder.clone()
-      .addScaledVector(outward, 0.20)
-      .add(new THREE.Vector3(0, -0.43, 0));
+    // Character-local +X is its right side. Keep the arm level with the shoulder.
+    const outward = new THREE.Vector3(1, 0, 0)
+      .applyQuaternion(this.model.getWorldQuaternion(new THREE.Quaternion()))
+      .normalize();
+    const totalReach = upperLen + foreLen;
+    const target = shoulder.clone().addScaledVector(outward, totalReach * 0.985);
 
-    const upperLen = Math.max(1e-4, shoulder.distanceTo(elbow));
-    const foreLen = Math.max(1e-4, elbow.distanceTo(wrist));
+    // Slight forward elbow bend gives a straight, readable side extension
+    // without driving the arm through the torso.
+    const forward = new THREE.Vector3(0, 0, -1)
+      .applyQuaternion(this.model.getWorldQuaternion(new THREE.Quaternion()))
+      .normalize();
     const toTarget = target.clone().sub(shoulder);
     const distance = Math.max(1e-4, toTarget.length());
-    const dir = toTarget.normalize();
+    const direction = toTarget.normalize();
     const reach = THREE.MathUtils.clamp(distance,
       Math.abs(upperLen - foreLen) + 1e-4, upperLen + foreLen - 1e-4);
     const along = (upperLen * upperLen - foreLen * foreLen + reach * reach) / (2 * reach);
     const bendLen = Math.sqrt(Math.max(0, upperLen * upperLen - along * along));
-    const bend = new THREE.Vector3(0, 0, 1);
-    bend.addScaledVector(dir, -bend.dot(dir)).normalize();
-    if (bend.lengthSq() < 1e-6) bend.set(0, 0, 1);
-    const elbowTarget = shoulder.clone().addScaledVector(dir, along).addScaledVector(bend, bendLen);
+    const bend = forward.addScaledVector(direction, -forward.dot(direction)).normalize();
+    const elbowTarget = shoulder.clone()
+      .addScaledVector(direction, along)
+      .addScaledVector(bend, bendLen);
 
     const aimBone = (bone, child, point) => {
       this.model.updateWorldMatrix(true, true);
@@ -928,7 +930,7 @@ class LobbyPreview {
     if (this.model) {
       this.model.rotation.y = t * 0.7;
       this.model.position.y = Math.sin(t * 2.1) * .025;
-      this._poseRightArmDown();
+      this._poseRightArmStraightOut();
     }
     this.renderer.render(this.scene, this.camera);
   }

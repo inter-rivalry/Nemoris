@@ -559,6 +559,87 @@
     suggestions.forEach((item, index) => resultsEl.appendChild(createProductCard(item, index, illustrations[index])));
   }
 
+  // Render genuine NEMORIS catalogue matches inside the original IR AI results.
+  // These are separate from Google Shopping ideas and use the store's real variants/cart.
+  function appendNemorisAssistantProducts(products) {
+    if (!Array.isArray(products) || !products.length) return 0;
+
+    const section = document.createElement("section");
+    section.className = "nemoris-ai-matches";
+    section.style.cssText = "grid-column:1/-1;margin-top:24px;";
+    const heading = textElement("h2", "", "MATCHED FROM THE NEMORIS COLLECTION");
+    heading.style.cssText = "font-size:1.05rem;letter-spacing:.08em;margin:0 0 14px;";
+    section.appendChild(heading);
+
+    const grid = document.createElement("div");
+    grid.className = "stylist-results";
+    products.forEach((item) => {
+      if (!item || typeof item !== "object" || !item.id) return;
+
+      // Prefer the already-loaded official row; the server response is the fallback.
+      const official = catalogProducts.find((row) => String(row.id) === String(item.id));
+      const product = official ? { ...item, ...official } : item;
+      const card = document.createElement("article");
+      card.className = "stylist-product";
+
+      const imageUrl = safeHttpUrl(product.image_url);
+      if (imageUrl) {
+        const img = document.createElement("img");
+        img.src = imageUrl;
+        img.alt = product.name || "NEMORIS product";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => img.remove(), { once: true });
+        card.appendChild(img);
+      }
+
+      card.appendChild(textElement("small", "", storeCategory(product)));
+      card.appendChild(textElement("h3", "", product.name || "NEMORIS product"));
+      if (product.description) {
+        card.appendChild(textElement("p", "store-note", product.description));
+      }
+      const price = Number(product.price);
+      if (Number.isFinite(price) && price >= 0) {
+        card.appendChild(textElement("div", "stylist-price",
+          `₹${price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`));
+      }
+
+      const variants = Array.isArray(product.variants) ? product.variants : [];
+      if (variants.length) {
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", `Choose colour and size for ${product.name || "this product"}`);
+        select.appendChild(new Option("Choose colour & size", ""));
+        variants.forEach((variant, index) => {
+          const label = [variant.color, variant.size].filter(Boolean).join(" · ") || `Option ${index + 1}`;
+          select.appendChild(new Option(label, String(index)));
+        });
+
+        const add = document.createElement("button");
+        add.type = "button";
+        add.textContent = "ADD TO BAG";
+        add.addEventListener("click", () => {
+          if (!select.value) {
+            select.focus();
+            status("Choose a colour and size before adding this NEMORIS product.", true);
+            return;
+          }
+          if (addProductVariantToCart(product, variants[Number(select.value)])) {
+            status(`${product.name} added to your bag.`);
+          }
+        });
+        card.append(select, add);
+      } else {
+        card.appendChild(textElement("p", "store-note", "Options are not listed for this item yet."));
+      }
+      grid.appendChild(card);
+    });
+
+    if (!grid.childElementCount) return 0;
+    section.appendChild(grid);
+    resultsEl.appendChild(section);
+    return grid.childElementCount;
+  }
+
   async function findProducts() {
     const requirements = (byId("needInput").value || "").trim();
     if (!requirements) {
@@ -606,15 +687,19 @@
       if (!aiData || aiData.success === false) throw new Error(aiData?.error || "IR AI could not prepare recommendations.");
 
       const suggestions = normalizeSuggestions(aiData);
+      const nemorisMatches = Array.isArray(aiData.nemoris_products) ? aiData.nemoris_products : [];
       await renderSuggestions(suggestions, aiData.analysis || aiData.explanation || "");
-      if (suggestions.length) {
+      const nemorisCount = appendNemorisAssistantProducts(nemorisMatches);
+      emptyEl.classList.toggle("hidden", suggestions.length > 0 || nemorisCount > 0);
+      countEl.textContent = `${suggestions.length} IDEA${suggestions.length === 1 ? "" : "S"} · ${nemorisCount} NEMORIS ITEM${nemorisCount === 1 ? "" : "S"}`;
+      if (suggestions.length || nemorisCount) {
         if (aiData.recommendation_history_enabled === false) {
           status("Your suggestions are ready. Run the IR AI recommendation-history SQL setup to enable repeat prevention across searches.", true);
         } else {
-          status("Fresh suggestions are ready. IR AI is checking your recent recommendations to reduce repeats. Pixabay images are visual inspiration, not verified shop listings.");
+          status("Your IR AI ideas and matching NEMORIS catalogue products are ready. Google Shopping ideas remain separate from official NEMORIS listings.");
         }
       } else {
-        status("IR AI responded, but no suggestion cards were returned. Try describing the item, use, style or occasion in more detail.", true);
+        status("No matching items were returned. Try describing the item, use, style or occasion in more detail.", true);
       }
     } catch (error) {
       console.error("IR AI Store error:", error);

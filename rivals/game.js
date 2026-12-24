@@ -381,7 +381,12 @@ function attachThirdPersonEquipment(model, color, group) {
   const modelForward = model.getWorldQuaternion(new THREE.Quaternion());
   const handWorld = hand.getWorldQuaternion(new THREE.Quaternion());
   rifle.quaternion.copy(handWorld.invert().multiply(modelForward));
-  rifle.position.set(0, 7.0, 1.0);
+
+  // Seat the rifle's pistol grip directly in the RightHand palm. The grip mesh
+  // is at (0, -6.5, 4) in rifle space, so offset the rifle by the inverse of
+  // that point after applying its hand-relative rotation.
+  const rightPalmGrip = new THREE.Vector3(0, -6.5, 4);
+  rifle.position.copy(rightPalmGrip.applyQuaternion(rifle.quaternion).negate());
 
   const part = (name, geometry, material, position, rotation = null) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -901,10 +906,11 @@ class LobbyPreview {
       .normalize();
     if (forward.lengthSq() < 1e-6) return;
     const totalReach = upperLen + foreLen;
-    const target = shoulder.clone().addScaledVector(forward, totalReach * 0.96);
+    // 0.90 reach leaves a visible, natural elbow bend instead of locking it straight.
+    const target = shoulder.clone().addScaledVector(forward, totalReach * 0.90);
 
-    // Bend the elbow slightly toward the character's right side to keep the
-    // forearm clear of the torso while the hand reaches straight forward.
+    // Bend the elbow toward the character's right side while the hand reaches
+    // forward, matching the relaxed bent-arm rifle hold in the reference pose.
     const toTarget = target.clone().sub(shoulder);
     const distance = Math.max(1e-4, toTarget.length());
     const direction = toTarget.normalize();

@@ -866,7 +866,7 @@ class LobbyPreview {
     if (group.userData.anim) group.userData.anim.spawnTimer = 0;
     this.model = group; this.scene.add(group);
   }
-  _poseRightArmStraightOut() {
+  _poseRightArmForward() {
     const rig = this.model?.userData?.weaponRig;
     const arm = rig?.rightArm;
     if (!arm) return;
@@ -883,23 +883,28 @@ class LobbyPreview {
     const upperLen = Math.max(1e-4, shoulder.distanceTo(elbowNow));
     const foreLen = Math.max(1e-4, elbowNow.distanceTo(wristNow));
 
-    // Derive the outward direction from the actual RightArm bone in the GLB.
-    // This avoids guessing the model's mirrored X axis and cannot select LeftArm.
+    // Measure the actual right-side direction from the RightArm bind pose.
+    // It is used only to choose a natural elbow bend, never as the hand target.
     const outward = elbowNow.clone().sub(shoulder);
-    outward.y = 0; // flatten the authored A-pose direction to shoulder height
+    outward.y = 0;
     if (outward.lengthSq() < 1e-6) {
-      console.warn('[RIVALS] RightArm outward direction could not be measured.');
+      console.warn('[RIVALS] RightArm side direction could not be measured.');
       return;
     }
     outward.normalize();
-    const totalReach = upperLen + foreLen;
-    // Near-full reach keeps the elbow almost straight and the arm horizontal.
-    const target = shoulder.clone().addScaledVector(outward, totalReach * 0.997);
 
-    // Keep only a tiny forward bend so the elbow does not hyper-extend.
+    // Aim the RIGHT arm forward, in front of the chest, instead of extending
+    // it sideways. The rifle stays parented to RightHand.
     const forward = new THREE.Vector3(0, 0, -1)
       .applyQuaternion(this.model.getWorldQuaternion(new THREE.Quaternion()))
+      .setY(0)
       .normalize();
+    if (forward.lengthSq() < 1e-6) return;
+    const totalReach = upperLen + foreLen;
+    const target = shoulder.clone().addScaledVector(forward, totalReach * 0.96);
+
+    // Bend the elbow slightly toward the character's right side to keep the
+    // forearm clear of the torso while the hand reaches straight forward.
     const toTarget = target.clone().sub(shoulder);
     const distance = Math.max(1e-4, toTarget.length());
     const direction = toTarget.normalize();
@@ -907,7 +912,7 @@ class LobbyPreview {
       Math.abs(upperLen - foreLen) + 1e-4, upperLen + foreLen - 1e-4);
     const along = (upperLen * upperLen - foreLen * foreLen + reach * reach) / (2 * reach);
     const bendLen = Math.sqrt(Math.max(0, upperLen * upperLen - along * along));
-    const bend = forward.addScaledVector(direction, -forward.dot(direction)).normalize();
+    const bend = outward.addScaledVector(direction, -outward.dot(direction)).normalize();
     const elbowTarget = shoulder.clone()
       .addScaledVector(direction, along)
       .addScaledVector(bend, bendLen);
@@ -935,7 +940,7 @@ class LobbyPreview {
     if (this.model) {
       this.model.rotation.y = t * 0.7;
       this.model.position.y = Math.sin(t * 2.1) * .025;
-      this._poseRightArmStraightOut();
+      this._poseRightArmForward();
     }
     this.renderer.render(this.scene, this.camera);
   }

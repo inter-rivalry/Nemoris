@@ -883,15 +883,20 @@ class LobbyPreview {
     const upperLen = Math.max(1e-4, shoulder.distanceTo(elbowNow));
     const foreLen = Math.max(1e-4, elbowNow.distanceTo(wristNow));
 
-    // Character-local +X is its right side. Keep the arm level with the shoulder.
-    const outward = new THREE.Vector3(1, 0, 0)
-      .applyQuaternion(this.model.getWorldQuaternion(new THREE.Quaternion()))
-      .normalize();
+    // Derive the outward direction from the actual RightArm bone in the GLB.
+    // This avoids guessing the model's mirrored X axis and cannot select LeftArm.
+    const outward = elbowNow.clone().sub(shoulder);
+    outward.y = 0; // flatten the authored A-pose direction to shoulder height
+    if (outward.lengthSq() < 1e-6) {
+      console.warn('[RIVALS] RightArm outward direction could not be measured.');
+      return;
+    }
+    outward.normalize();
     const totalReach = upperLen + foreLen;
-    const target = shoulder.clone().addScaledVector(outward, totalReach * 0.985);
+    // Near-full reach keeps the elbow almost straight and the arm horizontal.
+    const target = shoulder.clone().addScaledVector(outward, totalReach * 0.997);
 
-    // Slight forward elbow bend gives a straight, readable side extension
-    // without driving the arm through the torso.
+    // Keep only a tiny forward bend so the elbow does not hyper-extend.
     const forward = new THREE.Vector3(0, 0, -1)
       .applyQuaternion(this.model.getWorldQuaternion(new THREE.Quaternion()))
       .normalize();

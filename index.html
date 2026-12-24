@@ -11073,47 +11073,171 @@ async function loadIRPublicChallenges(){
   function material(T,color,rough=.78){return new T.MeshStandardMaterial({color,roughness:rough,metalness:.03});}
   function mesh(T,g,m,x,y,z,group,sx=1,sy=1,sz=1){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;group.add(o);return o;}
   function capsulePart(T,group,mat,a,b,r1,r2){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=new T.Vector3().subVectors(B,A);const o=new T.Mesh(new T.CylinderGeometry(r2,r1,d.length(),12),mat);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());o.castShadow=true;group.add(o);return o;}
-  function buildCharacter(T,cfg){
-    const g=new T.Group();
-    const skin=material(T,cfg.skin),shirt=material(T,cfg.top),pants=material(T,cfg.pants),hair=material(T,cfg.hairColor),shoe=material(T,'#111722'),detail=material(T,'#d8e7f3',.45);
-    const fem=cfg.build==='feminine', torsoW=fem?.39:.43, hipW=fem?.37:.42;
-    // Legs and footwear
-    capsulePart(T,g,pants,[-hipW*.48,.94,0],[-hipW*.48,.22,0],.105,.085);
-    capsulePart(T,g,pants,[hipW*.48,.94,0],[hipW*.48,.22,0],.105,.085);
-    mesh(T,new T.BoxGeometry(.25,.13,.39),shoe,-hipW*.48,.105,.065,g);
-    mesh(T,new T.BoxGeometry(.25,.13,.39),shoe,hipW*.48,.105,.065,g);
-    // Torso, neck and head
-    mesh(T,new T.CapsuleGeometry(torsoW*.78,.56,4,10),shirt,0,1.38,0,g,1,.9,.64);
-    mesh(T,new T.CylinderGeometry(.075,.085,.13,12),skin,0,1.77,0,g);
-    mesh(T,new T.SphereGeometry(.235,24,18),skin,0,2.03,0,g,1,.98,.9);
-    // Face details: eyes, brows, nose and mouth are subtle and stylized
-    const eye=material(T,'#18202a'),white=material(T,'#f5f3ed'),mouth=material(T,'#754b43');
-    [-.082,.082].forEach(x=>{mesh(T,new T.SphereGeometry(.025,10,8),white,x,2.06,.202,g,1,1,.45);mesh(T,new T.SphereGeometry(.012,8,6),eye,x,2.06,.222,g);});
-    mesh(T,new T.BoxGeometry(.065,.012,.018),mouth,0,1.955,.207,g);
-    // Hair cap and optional side/back lengths
-    mesh(T,new T.SphereGeometry(.245,20,14,0,Math.PI*2,0,Math.PI*.58),hair,0,2.105,-.015,g,1,1,.95);
-    if(cfg.hair==='long'){
-      mesh(T,new T.SphereGeometry(.19,16,12),hair,-.19,1.91,-.015,g,.55,1.5,.62);
-      mesh(T,new T.SphereGeometry(.19,16,12),hair,.19,1.91,-.015,g,.55,1.5,.62);
-    }else if(cfg.hair==='curly'){
-      for(let i=0;i<7;i++){const a=i/7*Math.PI*2;mesh(T,new T.SphereGeometry(.09,10,8),hair,Math.cos(a)*.19,2.19+Math.sin(a)*.045,Math.sin(a)*.12,g);}
-    }else{
-      mesh(T,new T.SphereGeometry(.17,14,10),hair,0,2.15,.12,g,1,.35,.55);
+  
+function buildCharacter(T,cfg){
+  const g = new T.Group();
+
+  // Modular character parts for future outfits and emotes.
+  const parts = {
+    body: new T.Group(),
+    head: new T.Group(),
+    hair: new T.Group(),
+    face: new T.Group(),
+    outfit: new T.Group(),
+    accessories: new T.Group()
+  };
+
+  Object.values(parts).forEach(p => g.add(p));
+  g.userData.parts = parts;
+
+  const skin = material(T,cfg.skin);
+  const shirt = material(T,cfg.top);
+  const pants = material(T,cfg.pants);
+  const hair = material(T,cfg.hairColor);
+  const shoe = material(T,'#151b2b');
+  const white = material(T,'#fffaf4');
+  const iris = material(T,'#263d70');
+  const pupil = material(T,'#101522');
+  const shine = new T.MeshBasicMaterial({color:'#ffffff'});
+  const blush = new T.MeshBasicMaterial({
+    color:'#f18b9c',
+    transparent:true,
+    opacity:.48
+  });
+  const mouth = material(T,'#8e4655');
+
+  const body = parts.body;
+  const head = parts.head;
+  const face = parts.face;
+  const hairGroup = parts.hair;
+  const outfit = parts.outfit;
+
+  // Tiny rounded legs.
+  capsulePart(T,body,pants,
+    [-.15,.76,0],[-.15,.19,0],.105,.09);
+  capsulePart(T,body,pants,
+    [.15,.76,0],[.15,.19,0],.105,.09);
+
+  // Cute oversized shoes.
+  mesh(T,new T.SphereGeometry(.13,18,14),
+    shoe,-.15,.13,.075,body,1,.65,1.35);
+  mesh(T,new T.SphereGeometry(.13,18,14),
+    shoe,.15,.13,.075,body,1,.65,1.35);
+
+  // Compact torso.
+  mesh(T,new T.SphereGeometry(.31,24,18),
+    shirt,0,1.02,0,outfit,1,.95,.78);
+
+  // Small neck.
+  mesh(T,new T.SphereGeometry(.105,16,12),
+    skin,0,1.29,0,body,1,1,.85);
+
+  // Short rounded arms.
+  capsulePart(T,body,shirt,
+    [-.25,1.12,0],[-.39,.83,.035],.105,.085);
+  capsulePart(T,body,shirt,
+    [.25,1.12,0],[.39,.83,.035],.105,.085);
+
+  // Tiny hands.
+  mesh(T,new T.SphereGeometry(.09,16,12),
+    skin,-.39,.79,.045,body);
+  mesh(T,new T.SphereGeometry(.09,16,12),
+    skin,.39,.79,.045,body);
+
+  // Oversized chibi head.
+  mesh(T,new T.SphereGeometry(.49,32,24),
+    skin,0,1.83,0,head,1,.98,.88);
+
+  // Ears.
+  mesh(T,new T.SphereGeometry(.105,16,12),
+    skin,-.465,1.82,0,head,.8,1,.7);
+  mesh(T,new T.SphereGeometry(.105,16,12),
+    skin,.465,1.82,0,head,.8,1,.7);
+
+  // Large anime eyes.
+  [-.185,.185].forEach(x=>{
+    mesh(T,new T.SphereGeometry(.105,20,16),
+      white,x,1.87,.411,face,1,1.12,.48);
+
+    mesh(T,new T.SphereGeometry(.076,20,16),
+      iris,x,1.865,.457,face,1,1.08,.55);
+
+    mesh(T,new T.SphereGeometry(.045,16,12),
+      pupil,x,1.85,.492,face,1,1.1,.5);
+
+    // Eye highlights.
+    mesh(T,new T.SphereGeometry(.027,12,10),
+      shine,x-.025,1.905,.512,face);
+
+    mesh(T,new T.SphereGeometry(.012,10,8),
+      shine,x+.035,1.86,.518,face);
+  });
+
+  // Soft eyebrows.
+  [-.185,.185].forEach(x=>{
+    mesh(T,new T.SphereGeometry(.045,12,8),
+      hair,x,2.045,.405,face,1.7,.32,.5);
+  });
+
+  // Blush.
+  mesh(T,new T.SphereGeometry(.065,16,12),
+    blush,-.30,1.70,.36,face,1.25,.55,.25);
+  mesh(T,new T.SphereGeometry(.065,16,12),
+    blush,.30,1.70,.36,face,1.25,.55,.25);
+
+  // Small smiling mouth.
+  mesh(T,new T.SphereGeometry(.035,14,10),
+    mouth,0,1.665,.437,face,1,.55,.3);
+
+  // Hair cap.
+  mesh(T,new T.SphereGeometry(.505,28,20,0,Math.PI*2,0,Math.PI*.56),
+    hair,0,1.91,-.025,hairGroup,1,1,.96);
+
+  // Front fringe.
+  mesh(T,new T.SphereGeometry(.18,18,12),
+    hair,-.16,2.105,.30,hairGroup,.9,.55,.8);
+  mesh(T,new T.SphereGeometry(.18,18,12),
+    hair,.04,2.12,.34,hairGroup,1,.52,.8);
+  mesh(T,new T.SphereGeometry(.16,18,12),
+    hair,.21,2.075,.29,hairGroup,.9,.58,.8);
+
+  // Hairstyle variants.
+  if(cfg.hair==='long'){
+    mesh(T,new T.SphereGeometry(.22,18,14),
+      hair,-.39,1.70,-.035,hairGroup,.65,1.7,.75);
+    mesh(T,new T.SphereGeometry(.22,18,14),
+      hair,.39,1.70,-.035,hairGroup,.65,1.7,.75);
+  }else if(cfg.hair==='curly'){
+    for(let i=0;i<11;i++){
+      const a=i/11*Math.PI*2;
+      mesh(T,new T.SphereGeometry(.105,14,12),
+        hair,Math.cos(a)*.36,2.10+Math.sin(a)*.11,
+        Math.sin(a)*.25,hairGroup);
     }
-    // Arms and hands
-    const shoulder=fem?.245:.275;
-    capsulePart(T,g,shirt,[-shoulder,1.62,0],[-shoulder-.07,1.15,.01],.095,.075);
-    capsulePart(T,g,shirt,[shoulder,1.62,0],[shoulder+.07,1.15,.01],.095,.075);
-    capsulePart(T,g,skin,[-shoulder-.07,1.15,.01],[-shoulder-.07,1.03,.025],.055,.05);
-    capsulePart(T,g,skin,[shoulder+.07,1.15,.01],[shoulder+.07,1.03,.025],.055,.05);
-    // Shirt seam and belt detail
-    mesh(T,new T.BoxGeometry(torsoW*1.25,.035,.012),detail,0,1.12,.145,g);
-    mesh(T,new T.BoxGeometry(.16,.055,.025),shoe,0,.99,.15,g);
-    // Slightly more tailored silhouette for feminine build, still fully clothed
-    if(fem){mesh(T,new T.SphereGeometry(.22,14,10),shirt,0,1.25,.005,g,1.45,.68,.68);}
-    g.position.y=-.02;
-    return g;
+  }else{
+    mesh(T,new T.SphereGeometry(.16,16,12),
+      hair,-.35,1.99,.12,hairGroup,.7,.8,.8);
+    mesh(T,new T.SphereGeometry(.16,16,12),
+      hair,.35,1.99,.12,hairGroup,.7,.8,.8);
   }
+
+  // Small premium outfit detail.
+  const emblem = material(T,'#d9edff',.4);
+  mesh(T,new T.SphereGeometry(.055,14,10),
+    emblem,0,1.04,.245,outfit,1,.8,.4);
+
+  // Character build variation.
+  if(cfg.build==='feminine'){
+    mesh(T,new T.SphereGeometry(.13,16,12),
+      hair,.0,2.30,-.015,hairGroup,.8,.7,.8);
+  }
+
+  // Slightly raised presentation.
+  g.position.y = 0;
+
+  return g;
+}
+
   async function renderAvatar(mountId,cfg){
     const host=document.getElementById(mountId);if(!host)return;
     if(host.__irAvatarCleanup)host.__irAvatarCleanup();

@@ -559,20 +559,12 @@
     suggestions.forEach((item, index) => resultsEl.appendChild(createProductCard(item, index, illustrations[index])));
   }
 
-  // Render genuine NEMORIS catalogue matches inside the original IR AI results.
-  // These are separate from Google Shopping ideas and use the store's real variants/cart.
+  // Add official NEMORIS items as ordinary cards in the SAME recommendation grid
+  // used by Google/IR AI ideas. No separate section or nested grid.
   function appendNemorisAssistantProducts(products) {
     if (!Array.isArray(products) || !products.length) return 0;
+    let added = 0;
 
-    const section = document.createElement("section");
-    section.className = "nemoris-ai-matches";
-    section.style.cssText = "grid-column:1/-1;margin-top:24px;";
-    const heading = textElement("h2", "", "MATCHED FROM THE NEMORIS COLLECTION");
-    heading.style.cssText = "font-size:1.05rem;letter-spacing:.08em;margin:0 0 14px;";
-    section.appendChild(heading);
-
-    const grid = document.createElement("div");
-    grid.className = "stylist-results";
     products.forEach((item) => {
       if (!item || typeof item !== "object" || !item.id) return;
 
@@ -580,8 +572,10 @@
       const official = catalogProducts.find((row) => String(row.id) === String(item.id));
       const product = official ? { ...item, ...official } : item;
       const card = document.createElement("article");
-      card.className = "stylist-product";
+      card.className = "product-card";
 
+      const media = document.createElement("div");
+      media.className = "product-media";
       const imageUrl = safeHttpUrl(product.image_url);
       if (imageUrl) {
         const img = document.createElement("img");
@@ -589,24 +583,28 @@
         img.alt = product.name || "NEMORIS product";
         img.loading = "lazy";
         img.referrerPolicy = "no-referrer";
-        img.addEventListener("error", () => img.remove(), { once: true });
-        card.appendChild(img);
+        img.addEventListener("error", () => media.replaceChildren(textElement("span", "image-fallback", "N")), { once: true });
+        media.appendChild(img);
+      } else {
+        media.appendChild(textElement("span", "image-fallback", "N"));
       }
 
-      card.appendChild(textElement("small", "", storeCategory(product)));
-      card.appendChild(textElement("h3", "", product.name || "NEMORIS product"));
-      if (product.description) {
-        card.appendChild(textElement("p", "store-note", product.description));
-      }
+      const content = document.createElement("div");
+      content.className = "product-content";
+      content.appendChild(textElement("div", "product-category", "NEMORIS · OFFICIAL STORE"));
+      content.appendChild(textElement("h3", "product-title", product.name || "NEMORIS product"));
+      content.appendChild(textElement("p", "product-description",
+        product.description || product.match_reason || "An official NEMORIS item matched to your requirements."));
+
       const price = Number(product.price);
-      if (Number.isFinite(price) && price >= 0) {
-        card.appendChild(textElement("div", "stylist-price",
-          `₹${price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`));
+      if (product.price != null && product.price !== "" && Number.isFinite(price) && price >= 0) {
+        content.appendChild(textElement("div", "price", `₹${price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`));
       }
 
       const variants = Array.isArray(product.variants) ? product.variants : [];
       if (variants.length) {
         const select = document.createElement("select");
+        select.className = "nemoris-assistant-variant";
         select.setAttribute("aria-label", `Choose colour and size for ${product.name || "this product"}`);
         select.appendChild(new Option("Choose colour & size", ""));
         variants.forEach((variant, index) => {
@@ -616,6 +614,7 @@
 
         const add = document.createElement("button");
         add.type = "button";
+        add.className = "details-button";
         add.textContent = "ADD TO BAG";
         add.addEventListener("click", () => {
           if (!select.value) {
@@ -627,17 +626,17 @@
             status(`${product.name} added to your bag.`);
           }
         });
-        card.append(select, add);
+        content.append(select, add);
       } else {
-        card.appendChild(textElement("p", "store-note", "Options are not listed for this item yet."));
+        content.appendChild(textElement("p", "details-note", "Options are not listed for this item yet."));
       }
-      grid.appendChild(card);
+
+      card.append(media, content);
+      resultsEl.appendChild(card);
+      added += 1;
     });
 
-    if (!grid.childElementCount) return 0;
-    section.appendChild(grid);
-    resultsEl.appendChild(section);
-    return grid.childElementCount;
+    return added;
   }
 
   async function findProducts() {
@@ -691,12 +690,12 @@
       await renderSuggestions(suggestions, aiData.analysis || aiData.explanation || "");
       const nemorisCount = appendNemorisAssistantProducts(nemorisMatches);
       emptyEl.classList.toggle("hidden", suggestions.length > 0 || nemorisCount > 0);
-      countEl.textContent = `${suggestions.length} IDEA${suggestions.length === 1 ? "" : "S"} · ${nemorisCount} NEMORIS ITEM${nemorisCount === 1 ? "" : "S"}`;
+      countEl.textContent = `${suggestions.length + nemorisCount} RECOMMENDATION${suggestions.length + nemorisCount === 1 ? "" : "S"}`;
       if (suggestions.length || nemorisCount) {
         if (aiData.recommendation_history_enabled === false) {
           status("Your suggestions are ready. Run the IR AI recommendation-history SQL setup to enable repeat prevention across searches.", true);
         } else {
-          status("Your IR AI ideas and matching NEMORIS catalogue products are ready. Google Shopping ideas remain separate from official NEMORIS listings.");
+          status("Your recommendations are ready, including matching official NEMORIS products.");
         }
       } else {
         status("No matching items were returned. Try describing the item, use, style or occasion in more detail.", true);

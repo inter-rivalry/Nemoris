@@ -909,8 +909,9 @@ class LobbyPreview {
     // 0.90 reach leaves a visible, natural elbow bend instead of locking it straight.
     const target = shoulder.clone().addScaledVector(forward, totalReach * 0.90);
 
-    // Bend the elbow toward the character's right side while the hand reaches
-    // forward, matching the relaxed bent-arm rifle hold in the reference pose.
+    // Bend the elbow DOWNWARD, not out to the character's side.
+    // The IK points the elbow below the shoulder-to-hand line while the hand
+    // stays forward on the rifle grip.
     const toTarget = target.clone().sub(shoulder);
     const distance = Math.max(1e-4, toTarget.length());
     const direction = toTarget.normalize();
@@ -918,7 +919,9 @@ class LobbyPreview {
       Math.abs(upperLen - foreLen) + 1e-4, upperLen + foreLen - 1e-4);
     const along = (upperLen * upperLen - foreLen * foreLen + reach * reach) / (2 * reach);
     const bendLen = Math.sqrt(Math.max(0, upperLen * upperLen - along * along));
-    const bend = outward.addScaledVector(direction, -outward.dot(direction)).normalize();
+    const bend = new THREE.Vector3(0, -1, 0)
+      .addScaledVector(direction, -new THREE.Vector3(0, -1, 0).dot(direction))
+      .normalize();
     const elbowTarget = shoulder.clone()
       .addScaledVector(direction, along)
       .addScaledVector(bend, bendLen);

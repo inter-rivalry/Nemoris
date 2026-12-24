@@ -941,6 +941,20 @@ class LobbyPreview {
     aimBone(arm.upper, arm.forearm, elbowTarget);
     aimBone(arm.forearm, arm.hand, target);
     this.model.updateWorldMatrix(true, true);
+
+    // The arm IK changes the RightHand rotation. Counter-rotate the rifle
+    // after the IK so its barrel stays horizontal and points forward instead
+    // of inheriting the wrist's nearly-vertical orientation.
+    if (rig.rifle) {
+      const handWorld = arm.hand.getWorldQuaternion(new THREE.Quaternion());
+      const modelWorld = this.model.getWorldQuaternion(new THREE.Quaternion());
+      rig.rifle.quaternion.copy(handWorld.invert().multiply(modelWorld));
+
+      // Re-seat the pistol grip in the palm after correcting the rifle angle.
+      const gripInRifle = new THREE.Vector3(0, -6.5, 4);
+      rig.rifle.position.copy(gripInRifle.applyQuaternion(rig.rifle.quaternion).negate());
+      this.model.updateWorldMatrix(true, true);
+    }
   }
   _loop() {
     if (!this.running) return;

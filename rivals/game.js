@@ -922,8 +922,9 @@ class LobbyPreview {
       .normalize();
     if (forward.lengthSq() < 1e-6) return;
     const totalReach = upperLen + foreLen;
-    // 0.90 reach leaves a visible, natural elbow bend instead of locking it straight.
-    const target = shoulder.clone().addScaledVector(forward, totalReach * 0.90);
+    // 0.84 reach pulls the right hand a little closer to the chest and
+    // increases the downward elbow bend without disturbing the rifle grip.
+    const target = shoulder.clone().addScaledVector(forward, totalReach * 0.84);
 
     // Bend the elbow DOWNWARD, not out to the character's side.
     // The IK points the elbow below the shoulder-to-hand line while the hand

@@ -4,8 +4,14 @@ import * as THREE from 'three';
 export function createBat(camera) {
 
     const batGroup = new THREE.Group();
+
+    // HANDS AND HANDLE ASSEMBLY
+    const gripGroup = new THREE.Group();
+    batGroup.add(gripGroup);
+
+    // INDEPENDENT BLADE PIVOT
     const bladePivot = new THREE.Group();
-    batGroup.add(bladePivot);
+    gripGroup.add(bladePivot);
 
     const woodMaterial = new THREE.MeshStandardMaterial({
         color: 0xd9ad68,
@@ -65,12 +71,11 @@ export function createBat(camera) {
     blade.position.z = -0.025;
     blade.castShadow = true;
 
-    batGroup.add(blade);
     bladePivot.add(blade);
     bladePivot.position.set(0, 0.08, 0);
 
     // =================================
-    // HANDLE - ABOVE THE BLADE
+    // HANDLE
     // =================================
 
     const handle = new THREE.Mesh(
@@ -84,10 +89,10 @@ export function createBat(camera) {
     );
 
     handle.position.set(0, 0.31, 0);
-    batGroup.add(handle);
+    gripGroup.add(handle);
 
     // =================================
-    // GRIP
+    // GRIP BANDS
     // =================================
 
     for (let i = 0; i < 5; i++) {
@@ -105,7 +110,7 @@ export function createBat(camera) {
         band.rotation.x = Math.PI / 2;
         band.position.y = 0.15 + i * 0.055;
 
-        batGroup.add(band);
+        gripGroup.add(band);
     }
 
     // =================================
@@ -151,7 +156,11 @@ export function createBat(camera) {
         );
 
         thumb.rotation.z = direction * -0.65;
-        thumb.position.set(0.10 * direction, -0.015, 0.015);
+        thumb.position.set(
+            0.10 * direction,
+            -0.015,
+            0.015
+        );
 
         glove.add(thumb);
 
@@ -174,14 +183,13 @@ export function createBat(camera) {
         glove.position.set(0, yPosition, 0);
         glove.scale.setScalar(0.75);
 
-        batGroup.add(glove);
+        gripGroup.add(glove);
 
         return glove;
     }
 
-    // Hands close together around handle
-    createGlove(0.20);
-    createGlove(0.38, true);
+    const lowerGlove = createGlove(0.20);
+    const upperGlove = createGlove(0.38, true);
 
     // =================================
     // FOREARM SLEEVES
@@ -207,23 +215,24 @@ export function createBat(camera) {
         sleeve.position.set(0, y, 0.025);
         sleeve.rotation.z = 0.08;
 
-        batGroup.add(sleeve);
+        gripGroup.add(sleeve);
+
+        return sleeve;
     }
 
-    createSleeve(0.04);
-    createSleeve(0.56);
+    const lowerSleeve = createSleeve(0.04);
+    const upperSleeve = createSleeve(0.56);
 
     // =================================
-    // FIRST PERSON POSITION
+    // FIRST PERSON RESTING POSITION
     // =================================
 
     batGroup.position.set(
-        0.42,
-        -0.55,
+        0.62,
+        -0.62,
         -0.78
     );
 
-    // Blade down, handle above
     batGroup.rotation.set(
         -0.18,
         -0.12,
@@ -236,18 +245,17 @@ export function createBat(camera) {
     // SWING ANIMATION
     // =================================
 
-    // =================================
-    // WRIST-DRIVEN BAT SWING
-    // =================================
-
     let swinging = false;
     let swingTime = 0;
 
     const swingDuration = 0.42;
 
     const restingBladeRotation = bladePivot.rotation.clone();
+    const restingGripPosition = gripGroup.position.clone();
+    const restingGripRotation = gripGroup.rotation.clone();
 
     function swing() {
+
         if (swinging) return;
 
         swinging = true;
@@ -255,6 +263,7 @@ export function createBat(camera) {
     }
 
     window.addEventListener('keydown', event => {
+
         if (
             event.code === 'Space' &&
             !event.repeat &&
@@ -266,6 +275,7 @@ export function createBat(camera) {
     });
 
     window.addEventListener('mousedown', event => {
+
         if (
             event.button === 0 &&
             window.cricketGameState?.started
@@ -275,6 +285,7 @@ export function createBat(camera) {
     });
 
     function update(delta) {
+
         if (!swinging) return;
 
         swingTime += delta;
@@ -286,25 +297,48 @@ export function createBat(camera) {
 
         const swingAmount = Math.sin(progress * Math.PI);
 
-        // Rotate blade forward around wrist pivot
+        // HANDS AND HANDLE MOVE TOGETHER
+        gripGroup.position.x =
+            restingGripPosition.x + swingAmount * 0.025;
+
+        gripGroup.position.y =
+            restingGripPosition.y + swingAmount * 0.035;
+
+        gripGroup.position.z =
+            restingGripPosition.z - swingAmount * 0.07;
+
+        gripGroup.rotation.x =
+            restingGripRotation.x + swingAmount * 0.16;
+
+        gripGroup.rotation.z =
+            restingGripRotation.z - swingAmount * 0.06;
+
+        // WOODEN BLADE SWING
         bladePivot.rotation.x =
             restingBladeRotation.x + swingAmount * 1.25;
 
         bladePivot.rotation.z =
             restingBladeRotation.z - swingAmount * 0.12;
 
+        // RESET TO RESTING POSITION
         if (progress >= 1) {
+
             swinging = false;
+
+            gripGroup.position.copy(restingGripPosition);
+            gripGroup.rotation.copy(restingGripRotation);
+
             bladePivot.rotation.copy(restingBladeRotation);
         }
     }
 
-    console.log('PROJECT CRICKET: Wrist-driven bat swing loaded.');
+    console.log('PROJECT CRICKET: Full hand and bat swing loaded.');
 
     return {
         update,
         swing,
         batGroup,
+        gripGroup,
         bladePivot
     };
 }

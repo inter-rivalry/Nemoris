@@ -998,17 +998,18 @@ class LobbyPreview {
         const supportAlong = (supportUpperLen * supportUpperLen - supportForeLen * supportForeLen + supportReach * supportReach) / (2 * supportReach);
         const supportBendLen = Math.sqrt(Math.max(0, supportUpperLen * supportUpperLen - supportAlong * supportAlong));
 
-        // Elbow naturally folds down and slightly inward while the palm reaches the foregrip.
-        const downIn = new THREE.Vector3(0, -1, 0);
+        // Give the LEFT elbow a clear sideways/outward bend instead of a stiff straight line.
+        // The left side is opposite the model's local right direction; keep a small downward bias.
         const modelRight = new THREE.Vector3(1, 0, 0)
           .applyQuaternion(this.model.getWorldQuaternion(new THREE.Quaternion())).normalize();
-        downIn.addScaledVector(modelRight, -0.22);
-        downIn.addScaledVector(supportDirection, -downIn.dot(supportDirection));
-        if (downIn.lengthSq() < 1e-6) downIn.set(0, -1, 0);
-        downIn.normalize();
+        const sideBend = modelRight.clone().multiplyScalar(-1.0)
+          .add(new THREE.Vector3(0, -0.28, 0));
+        sideBend.addScaledVector(supportDirection, -sideBend.dot(supportDirection));
+        if (sideBend.lengthSq() < 1e-6) sideBend.copy(modelRight).multiplyScalar(-1);
+        sideBend.normalize();
         const supportElbowTarget = supportShoulder.clone()
           .addScaledVector(supportDirection, supportAlong)
-          .addScaledVector(downIn, supportBendLen);
+          .addScaledVector(sideBend, supportBendLen);
         aimBone(supportArm.upper, supportArm.forearm, supportElbowTarget);
         aimBone(supportArm.forearm, supportArm.hand, gripWorld);
         this.model.updateWorldMatrix(true, true);

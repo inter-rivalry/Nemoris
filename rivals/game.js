@@ -421,9 +421,25 @@ function attachThirdPersonEquipment(model, color, group) {
     baseHand: hand.quaternion.clone()
   } : null;
 
+  // Cache the opposite (LEFT) arm so its hand can support the rifle foregrip.
+  const leftHand = bones.lefthand || null;
+  const leftForearm = leftHand?.parent?.isBone ? leftHand.parent : null;
+  const leftUpperArm = leftForearm?.parent?.isBone ? leftForearm.parent : null;
+  const leftArm = leftHand && leftForearm && leftUpperArm ? {
+    upper: leftUpperArm,
+    forearm: leftForearm,
+    hand: leftHand,
+    baseUpper: leftUpperArm.quaternion.clone(),
+    baseForearm: leftForearm.quaternion.clone(),
+    baseHand: leftHand.quaternion.clone()
+  } : null;
+  if (!leftArm) console.warn('[RIVALS] Left arm chain not found; rifle will remain right-hand held.');
+
   group.userData.weaponRig = {
     rifle,
     rightArm,
+    leftArm,
+    foregripLocal: new THREE.Vector3(0, -5.0, -15),
     basePosition: rifle.position.clone(),
     baseQuaternion: rifle.quaternion.clone()
   };
@@ -954,6 +970,48 @@ class LobbyPreview {
       const gripInRifle = new THREE.Vector3(0, -6.5, 4);
       rig.rifle.position.copy(gripInRifle.applyQuaternion(rig.rifle.quaternion).negate());
       this.model.updateWorldMatrix(true, true);
+    }
+
+    // Bring the LEFT hand onto the rifle foregrip for a proper two-handed hold.
+    // Solve after the rifle's final orientation so the support hand follows it.
+    const supportArm = rig.leftArm;
+    if (supportArm && rig.rifle) {
+      supportArm.upper.quaternion.copy(supportArm.baseUpper);
+      supportArm.forearm.quaternion.copy(supportArm.baseForearm);
+      supportArm.hand.quaternion.copy(supportArm.baseHand);
+      this.model.updateWorldMatrix(true, true);
+
+      const supportShoulder = supportArm.upper.getWorldPosition(new THREE.Vector3());
+      const supportElbowNow = supportArm.forearm.getWorldPosition(new THREE.Vector3());
+      const supportWristNow = supportArm.hand.getWorldPosition(new THREE.Vector3());
+      const supportUpperLen = Math.max(1e-4, supportShoulder.distanceTo(supportElbowNow));
+      const supportForeLen = Math.max(1e-4, supportElbowNow.distanceTo(supportWristNow));
+      const gripWorld = rig.rifle.localToWorld(rig.foregripLocal.clone());
+      const toGrip = gripWorld.clone().sub(supportShoulder);
+      const gripDistance = toGrip.length();
+      if (gripDistance > 1e-5) {
+        const supportDirection = toGrip.normalize();
+        const maxReach = supportUpperLen + supportForeLen - 1e-4;
+        const minReach = Math.abs(supportUpperLen - supportForeLen) + 1e-4;
+        const supportReach = THREE.MathUtils.clamp(gripDistance, minReach, maxReach);
+        const supportAlong = (supportUpperLen * supportUpperLen - supportForeLen * supportForeLen + supportReach * supportReach) / (2 * supportReach);
+        const supportBendLen = Math.sqrt(Math.max(0, supportUpperLen * supportUpperLen - supportAlong * supportAlong));
+
+        // Elbow naturally folds down and slightly inward while the palm reaches the foregrip.
+        const downIn = new THREE.Vector3(0, -1, 0);
+        const modelRight = new THREE.Vector3(1, 0, 0)
+          .applyQuaternion(this.model.getWorldQuaternion(new THREE.Quaternion())).normalize();
+        downIn.addScaledVector(modelRight, -0.22);
+        downIn.addScaledVector(supportDirection, -downIn.dot(supportDirection));
+        if (downIn.lengthSq() < 1e-6) downIn.set(0, -1, 0);
+        downIn.normalize();
+        const supportElbowTarget = supportShoulder.clone()
+          .addScaledVector(supportDirection, supportAlong)
+          .addScaledVector(downIn, supportBendLen);
+        aimBone(supportArm.upper, supportArm.forearm, supportElbowTarget);
+        aimBone(supportArm.forearm, supportArm.hand, gripWorld);
+        this.model.updateWorldMatrix(true, true);
+      }
     }
   }
   _loop() {

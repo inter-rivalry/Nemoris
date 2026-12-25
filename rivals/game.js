@@ -450,6 +450,68 @@ function triggerWeaponRecoil(group, strength = 1) {
   if (anim) anim.recoil = Math.min(1.5, (anim.recoil || 0) + strength);
 }
 
+// Keep the actual in-match LEFT hand on the third-person rifle foregrip.
+// The elbow is deliberately guided outward to the character's left side,
+// matching the approved lobby pose instead of leaving the arm stretched straight.
+function poseThirdPersonSupportArm(group, rig) {
+  const arm = rig?.leftArm;
+  if (!arm || !rig.rifle || !rig.foregripLocal) return;
+
+  // Start from the GLB bind pose each frame so the IK never accumulates drift.
+  arm.upper.quaternion.copy(arm.baseUpper);
+  arm.forearm.quaternion.copy(arm.baseForearm);
+  arm.hand.quaternion.copy(arm.baseHand);
+  group.updateWorldMatrix(true, true);
+
+  const shoulder = arm.upper.getWorldPosition(new THREE.Vector3());
+  const elbowNow = arm.forearm.getWorldPosition(new THREE.Vector3());
+  const wristNow = arm.hand.getWorldPosition(new THREE.Vector3());
+  const upperLen = Math.max(1e-4, shoulder.distanceTo(elbowNow));
+  const foreLen = Math.max(1e-4, elbowNow.distanceTo(wristNow));
+  const gripWorld = rig.rifle.localToWorld(rig.foregripLocal.clone());
+  const toGrip = gripWorld.clone().sub(shoulder);
+  const gripDistance = toGrip.length();
+  if (gripDistance < 1e-5) return;
+
+  const direction = toGrip.normalize();
+  const reach = THREE.MathUtils.clamp(
+    gripDistance,
+    Math.abs(upperLen - foreLen) + 1e-4,
+    upperLen + foreLen - 1e-4
+  );
+  const along = (upperLen * upperLen - foreLen * foreLen + reach * reach) / (2 * reach);
+  const bendLen = Math.sqrt(Math.max(0, upperLen * upperLen - along * along));
+
+  // Outward = character's left side; a small downward bias keeps the pose natural.
+  const modelRight = new THREE.Vector3(1, 0, 0)
+    .applyQuaternion(group.getWorldQuaternion(new THREE.Quaternion())).normalize();
+  const bend = modelRight.clone().multiplyScalar(-1)
+    .add(new THREE.Vector3(0, -0.28, 0));
+  bend.addScaledVector(direction, -bend.dot(direction));
+  if (bend.lengthSq() < 1e-6) bend.copy(modelRight).multiplyScalar(-1);
+  bend.normalize();
+
+  const elbowTarget = shoulder.clone()
+    .addScaledVector(direction, along)
+    .addScaledVector(bend, bendLen);
+
+  const aimBone = (bone, child, target) => {
+    group.updateWorldMatrix(true, true);
+    const origin = bone.getWorldPosition(new THREE.Vector3());
+    const current = child.getWorldPosition(new THREE.Vector3()).sub(origin).normalize();
+    const desired = target.clone().sub(origin).normalize();
+    if (current.lengthSq() < 1e-6 || desired.lengthSq() < 1e-6) return;
+    const delta = new THREE.Quaternion().setFromUnitVectors(current, desired);
+    const desiredWorld = delta.multiply(bone.getWorldQuaternion(new THREE.Quaternion()));
+    const parentWorld = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+    bone.quaternion.copy(parentWorld.invert().multiply(desiredWorld));
+  };
+
+  aimBone(arm.upper, arm.forearm, elbowTarget);
+  aimBone(arm.forearm, arm.hand, gripWorld);
+  group.updateWorldMatrix(true, true);
+}
+
 function buildHumanoid(color) {
   const g = new THREE.Group();
   const teamColor = new THREE.Color(color);
@@ -580,6 +642,9 @@ function updateHumanoidAnim(group, dt, isMoving, isAiming, isDashing = false) {
       Math.sin(anim.walkPhase) * (isMoving ? 0.012 : 0.004)
     ));
     weaponRig.rifle.quaternion.copy(weaponRig.baseQuaternion).multiply(pose);
+
+    // Apply the same outward-bent left support-arm pose during actual gameplay.
+    poseThirdPersonSupportArm(group, weaponRig);
   }
 
   const walkBob = isMoving ? Math.abs(Math.sin(anim.walkPhase)) * 0.11 : 0;
@@ -2222,3 +2287,6 @@ async function boot() {
   }
 }
 boot();
+
+
+

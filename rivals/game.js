@@ -2231,20 +2231,24 @@ function stopMatchCountdown(message = 'WAITING FOR PLAYERS') {
 }
 function syncMatchCountdown(list) {
   if (!net.room || $('room').classList.contains('hidden')) return;
+
   const blue = list.filter(p => p.team === 'blue');
   const red = list.filter(p => p.team === 'red');
-  const oneVsOneReady = list.length === 2 && blue.length === 1 && red.length === 1 && list.every(p => p.ready === true);
-  const startBtn = $('btn-start');
-  if (startBtn) {
-    const canHostStart = oneVsOneReady && !!net.isHost;
-    startBtn.classList.toggle('hidden', !canHostStart);
-    startBtn.disabled = !canHostStart;
-    if (!startBtn.dataset.starting) startBtn.textContent = 'START 1V1 MATCH';
+  const allReady = list.length >= 2 &&
+    blue.length > 0 &&
+    red.length > 0 &&
+    list.every(p => p.ready === true);
+
+  const canStart = net.isHost && allReady;
+  $('btn-start').classList.toggle('hidden', !canStart);
+
+  if (canStart) {
+    $('match-countdown').textContent = 'ALL PLAYERS READY · HOST CAN START';
+  } else if (list.length < 2 || !blue.length || !red.length) {
+    $('match-countdown').textContent = 'WAITING FOR PLAYERS ON BOTH TEAMS';
+  } else {
+    $('match-countdown').textContent = 'WAITING FOR ALL PLAYERS TO BE READY';
   }
-  const status = $('match-countdown');
-  if (status) status.textContent = oneVsOneReady
-    ? (net.isHost ? 'BOTH PLAYERS READY · START WHENEVER YOU WANT' : 'BOTH PLAYERS READY · WAITING FOR HOST')
-    : `WAITING FOR 1V1 · ${list.length}/2 PLAYERS${list.length === 2 ? ' · BOTH MUST BE READY' : ''}`;
 }
 
 function showRoomUI() {

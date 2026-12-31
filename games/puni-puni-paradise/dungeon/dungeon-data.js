@@ -28,37 +28,86 @@
 
   window.DUNGEON_FLOORS = [
     // FLOOR 1
-    makeFloor(1,"Mossy Entrance","The first whisper beneath the island",{
-      ground:"#617d68",groundAlt:"#6d8b72",wall:"#344d48",wallTop:"#54776b",water:"#477e91",accent:"#b6f3d2"
-    },"Navigate the labyrinth. Find the secret rooms. Reach the stairs.",{
-      start:[2,2], stairs:[22,22],
-      walls:[
-        ...Array.from({length:18},(_,i)=>[5,i+3]), 
-        ...Array.from({length:18},(_,i)=>[8,i+3]), 
-        ...Array.from({length:18},(_,i)=>[11,i+3]), 
-        ...Array.from({length:18},(_,i)=>[14,i+3]), 
-        ...Array.from({length:18},(_,i)=>[17,i+3]), 
-        ...Array.from({length:18},(_,i)=>[20,i+3]), 
-        [6,5],[7,5],[6,8],[7,8],[6,11],[7,11],
-        [9,5],[10,5],[9,8],[10,8],[9,11],[10,11],
-        [12,5],[13,5],[12,8],[13,8],[12,11],[13,11],
-        [15,5],[16,5],[15,8],[16,8],[15,11],[16,11],
-        [18,5],[19,5],[18,8],[19,8],[18,11],[19,11],
-      ],
-      secrets:[[5,10], [8,10], [11,10], [14,10], [17,10], [20,10]],
-      bubbles:[
-        [3,3],[6,3],[9,3],[12,3],[15,3],[18,3],[21,3],
-        [3,6],[6,6],[9,6],[12,6],[15,6],[18,6],[21,6],
-        [3,9],[6,9],[9,9],[12,9],[15,9],[18,9],[21,9],
-        [3,12],[6,12],[9,12],[12,12],[15,12],[18,12],[21,12],
-        [3,15],[6,15],[9,15],[12,15],[15,15],[18,15],[21,15],
-        [3,18],[6,18],[9,18],[12,18],[15,18],[18,18],[21,18],
-        [3,21],[6,21],[9,21],[12,21],[15,21],[18,21],[21,21]
-      ],
-      treasures:[[6,10],[9,10],[12,10],[15,10],[18,10],[21,10]],
-      decor:[[2,5,"fern"],[10,3,"flower"],[20,2,"fern"],[8,20,"flower"]]
-    }),
-    
+// FLOOR 1
+makeFloor(1,"Mossy Entrance","The first whisper beneath the island",{
+  ground:"#617d68",
+  groundAlt:"#6d8b72",
+  wall:"#344d48",
+  wallTop:"#54776b",
+  water:"#477e91",
+  accent:"#b6f3d2"
+},"Navigate the labyrinth. Find the secret rooms. Reach the stairs.",{
+  start:[2,2],
+  stairs:[22,22],
+
+  // Winding maze with narrow corridors and dead ends
+  walls:(() => {
+    const walls = [];
+    const carved = new Set();
+    const visited = new Set();
+
+    const key = (x,y) => `${x},${y}`;
+
+    const directions = [
+      [0,-1],
+      [1,0],
+      [0,1],
+      [-1,0]
+    ];
+
+    function carve(x,y) {
+      visited.add(key(x,y));
+      carved.add(key(2+x*2,2+y*2));
+
+      const shuffled = [...directions].sort(() => Math.random()-0.5);
+
+      for (const [dx,dy] of shuffled) {
+        const nx = x+dx;
+        const ny = y+dy;
+
+        if (nx<0 || nx>10 || ny<0 || ny>10) continue;
+        if (visited.has(key(nx,ny))) continue;
+
+        carved.add(key(2+x+nx,2+y+ny));
+        carve(nx,ny);
+      }
+    }
+
+    carve(0,0);
+
+    for (let y=1;y<SIZE-1;y++) {
+      for (let x=1;x<SIZE-1;x++) {
+        if (!carved.has(key(x,y))) {
+          walls.push([x,y]);
+        }
+      }
+    }
+
+    return walls;
+  })(),
+
+  bubbles:[
+    [3,3],[6,3],[9,3],[12,3],[15,3],[18,3],[21,3],
+    [3,6],[6,6],[9,6],[12,6],[15,6],[18,6],[21,6],
+    [3,9],[6,9],[9,9],[12,9],[15,9],[18,9],[21,9],
+    [3,12],[6,12],[9,12],[12,12],[15,12],[18,12],[21,12],
+    [3,15],[6,15],[9,15],[12,15],[15,15],[18,15],[21,15],
+    [3,18],[6,18],[9,18],[12,18],[15,18],[18,18],[21,18],
+    [3,21],[6,21],[9,21],[12,21],[15,21],[18,21],[21,21]
+  ],
+
+  treasures:[
+    [6,10],[9,10],[12,10],
+    [15,10],[18,10],[21,10]
+  ],
+
+  decor:[
+    [2,5,"fern"],
+    [10,3,"flower"],
+    [20,2,"fern"],
+    [8,20,"flower"]
+  ]
+}),
     // FLOOR 2
     makeFloor(2,"Crystal Caverns","A quiet cave filled with monsters",{
       ground:"#4a3b5a",groundAlt:"#5a486b",wall:"#2e2340",wallTop:"#4a3b5a",water:"#3f6f91",accent:"#ffd700"

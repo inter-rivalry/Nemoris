@@ -2054,9 +2054,35 @@ function bindLobby() {
 
 let friendView = 'friends';
 async function initFriendsSystem() {
+  // Bind room creation independently: a missing search control must never
+  // prevent the Create Room button from receiving its click handler.
+  const createRoomBtn = $('create-friend-lobby');
+  if (createRoomBtn && createRoomBtn.dataset.roomHandlerBound !== '1') {
+    createRoomBtn.dataset.roomHandlerBound = '1';
+    createRoomBtn.addEventListener('click', async () => {
+      if (createRoomBtn.disabled) return;
+      createRoomBtn.disabled = true;
+      const oldText = createRoomBtn.textContent;
+      createRoomBtn.textContent = 'CREATING ROOM…';
+      try {
+        if (!net?.client || !net.user) throw new Error('Please sign in again before creating a room.');
+        const result = await net.createRoom(1, 'standard');
+        if (!result?.ok) throw new Error(result?.message || result?.reason || 'Could not create 1V1 room.');
+        if (!net.room) throw new Error('Room was created but room details were not returned. Please try again.');
+        showRoomUI();
+        toast('1V1 ROOM CREATED · SHARE THE ROOM CODE');
+      } catch (err) {
+        console.error('[RIVALS] Create room failed:', err);
+        toast(err?.message || 'COULD NOT CREATE 1V1 ROOM');
+      } finally {
+        createRoomBtn.disabled = false;
+        createRoomBtn.textContent = oldText;
+      }
+    });
+  }
+
   const searchBtn = $('friend-search-btn');
-  if (!searchBtn) return;
-  searchBtn.addEventListener('click', searchRivals);
+  if (searchBtn) searchBtn.addEventListener('click', searchRivals);
   const joinRoomBtn = $('join-room-btn');
   const joinRoomCode = $('join-room-code');
   if (joinRoomBtn && joinRoomCode) {
@@ -2082,19 +2108,15 @@ async function initFriendsSystem() {
     joinRoomBtn.addEventListener('click', joinTypedRoom);
     joinRoomCode.addEventListener('keydown', e => { if (e.key === 'Enter') joinTypedRoom(); });
   }
-  $('create-friend-lobby')?.addEventListener('click', async () => {
-    const btn = $('create-friend-lobby'); btn.disabled = true;
-    try { const roomMode = gameMode === 'hardcore' ? 'hardcore' : 'standard'; const result = await net.createRoom(1, roomMode); if (!result.ok) throw new Error(result.message || result.reason || 'Could not create lobby'); showRoomUI(); toast('FRIEND LOBBY CREATED · INVITE YOUR FRIENDS'); }
-    catch (err) { toast(err.message || 'COULD NOT CREATE LOBBY'); } finally { btn.disabled = false; }
-  });
-  $('friend-search').addEventListener('keydown', e => { if (e.key === 'Enter') searchRivals(); });
+  const friendSearch = $('friend-search');
+  if (friendSearch) friendSearch.addEventListener('keydown', e => { if (e.key === 'Enter') searchRivals(); });
   document.querySelectorAll('[data-friend-tab]').forEach(btn => btn.addEventListener('click', () => {
     friendView = btn.dataset.friendTab;
     document.querySelectorAll('[data-friend-tab]').forEach(b => b.classList.toggle('active', b === btn));
     loadFriendRows();
   }));
-  $('friend-search-results').addEventListener('click', handleFriendAction);
-  $('friends-list').addEventListener('click', handleFriendAction);
+  $('friend-search-results')?.addEventListener('click', handleFriendAction);
+  $('friends-list')?.addEventListener('click', handleFriendAction);
   if (net.friendInviteChannel) await net.client.removeChannel(net.friendInviteChannel);
   net.friendInviteChannel = net.client.channel(`rivals-invite:${localId}`);
   net.friendInviteChannel.on('broadcast', { event: 'lobby_invite' }, async message => {

@@ -641,10 +641,12 @@ function updateHumanoidAnim(group, dt, isMoving, isAiming, isDashing = false) {
       moveSway * 0.008,
       Math.sin(anim.walkPhase) * (isMoving ? 0.012 : 0.004)
     ));
-    weaponRig.rifle.quaternion.copy(weaponRig.baseQuaternion).multiply(pose);
+    weaponRig.rifle.userData.currentPose = pose;
 
-    // Apply the same outward-bent left support-arm pose during actual gameplay.
-    poseThirdPersonSupportArm(group, weaponRig);
+    // Apply the FULL lobby two-arm posture during actual gameplay:
+    // right hand stays in front of the chest, rifle is re-seated in the palm,
+    // and the left hand reaches the foregrip without passing through the torso.
+    poseThirdPersonWeaponArms(group, weaponRig);
   }
 
   const walkBob = isMoving ? Math.abs(Math.sin(anim.walkPhase)) * 0.11 : 0;
@@ -933,6 +935,88 @@ function spawnDamageNumber(x, y, z, text, isHeadshot) {
   scene.add(sprite); damageNumbers.push({ sprite, life: 0.9, maxLife: 0.9, tex });
 }
 
+// Shared two-arm rifle posture used by BOTH the lobby preview and live gameplay.
+// The right arm is first brought forward to keep the hand in front of the chest;
+// the rifle is then re-seated in the palm; finally the left hand reaches the foregrip.
+function poseThirdPersonWeaponArms(model, rig) {
+  const arm = rig?.rightArm;
+  if (!model || !arm || !rig.rifle) return;
+
+  arm.upper.quaternion.copy(arm.baseUpper);
+  arm.forearm.quaternion.copy(arm.baseForearm);
+  arm.hand.quaternion.copy(arm.baseHand);
+  model.updateWorldMatrix(true, true);
+
+  const shoulder = arm.upper.getWorldPosition(new THREE.Vector3());
+  const elbowNow = arm.forearm.getWorldPosition(new THREE.Vector3());
+  const wristNow = arm.hand.getWorldPosition(new THREE.Vector3());
+  const upperLen = Math.max(1e-4, shoulder.distanceTo(elbowNow));
+  const foreLen = Math.max(1e-4, elbowNow.distanceTo(wristNow));
+
+  const outward = elbowNow.clone().sub(shoulder);
+  outward.y = 0;
+  if (outward.lengthSq() < 1e-6) return;
+  outward.normalize();
+
+  const forward = new THREE.Vector3(0, 0, -1)
+    .applyQuaternion(model.getWorldQuaternion(new THREE.Quaternion()))
+    .setY(0)
+    .normalize();
+  if (forward.lengthSq() < 1e-6) return;
+
+  // Same lobby reach: keeps the right hand close to the chest and in front of the torso.
+  const totalReach = upperLen + foreLen;
+  const target = shoulder.clone().addScaledVector(forward, totalReach * 0.84);
+  const toTarget = target.clone().sub(shoulder);
+  const distance = Math.max(1e-4, toTarget.length());
+  const direction = toTarget.normalize();
+  const reach = THREE.MathUtils.clamp(
+    distance,
+    Math.abs(upperLen - foreLen) + 1e-4,
+    upperLen + foreLen - 1e-4
+  );
+  const along = (upperLen * upperLen - foreLen * foreLen + reach * reach) / (2 * reach);
+  const bendLen = Math.sqrt(Math.max(0, upperLen * upperLen - along * along));
+  const down = new THREE.Vector3(0, -1, 0);
+  const bend = down.clone()
+    .addScaledVector(direction, -down.dot(direction))
+    .normalize();
+  const elbowTarget = shoulder.clone()
+    .addScaledVector(direction, along)
+    .addScaledVector(bend, bendLen);
+
+  const aimBone = (bone, child, point) => {
+    model.updateWorldMatrix(true, true);
+    const origin = bone.getWorldPosition(new THREE.Vector3());
+    const current = child.getWorldPosition(new THREE.Vector3()).sub(origin).normalize();
+    const desired = point.clone().sub(origin).normalize();
+    if (current.lengthSq() < 1e-6 || desired.lengthSq() < 1e-6) return;
+    const delta = new THREE.Quaternion().setFromUnitVectors(current, desired);
+    const desiredWorld = delta.multiply(bone.getWorldQuaternion(new THREE.Quaternion()));
+    const parentWorld = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+    bone.quaternion.copy(parentWorld.invert().multiply(desiredWorld));
+  };
+
+  aimBone(arm.upper, arm.forearm, elbowTarget);
+  aimBone(arm.forearm, arm.hand, target);
+  model.updateWorldMatrix(true, true);
+
+  // Counter-rotate the rifle after posing the right arm so it stays level and forward.
+  const handWorld = arm.hand.getWorldQuaternion(new THREE.Quaternion());
+  const modelWorld = model.getWorldQuaternion(new THREE.Quaternion());
+  const riflePose = rig.rifle.userData.currentPose || new THREE.Quaternion();
+  const desiredRifleWorld = modelWorld.clone().multiply(riflePose);
+  rig.rifle.quaternion.copy(handWorld.invert().multiply(desiredRifleWorld));
+
+  // Keep the rifle pistol grip seated in the right palm.
+  const gripInRifle = new THREE.Vector3(0, -6.5, 4);
+  rig.rifle.position.copy(gripInRifle.applyQuaternion(rig.rifle.quaternion).negate());
+  model.updateWorldMatrix(true, true);
+
+  // Same left-hand foregrip IK and outward-bent elbow as the lobby preview.
+  poseThirdPersonSupportArm(model, rig);
+}
+
 class LobbyPreview {
   constructor(canvas) {
     this.canvas = canvas; this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -953,133 +1037,7 @@ class LobbyPreview {
     this.model = group; this.scene.add(group);
   }
   _poseRightArmForward() {
-    const rig = this.model?.userData?.weaponRig;
-    const arm = rig?.rightArm;
-    if (!arm) return;
-
-    // Reset to the GLB's bind pose before solving so rotations never accumulate.
-    arm.upper.quaternion.copy(arm.baseUpper);
-    arm.forearm.quaternion.copy(arm.baseForearm);
-    arm.hand.quaternion.copy(arm.baseHand);
-    this.model.updateWorldMatrix(true, true);
-
-    const shoulder = arm.upper.getWorldPosition(new THREE.Vector3());
-    const elbowNow = arm.forearm.getWorldPosition(new THREE.Vector3());
-    const wristNow = arm.hand.getWorldPosition(new THREE.Vector3());
-    const upperLen = Math.max(1e-4, shoulder.distanceTo(elbowNow));
-    const foreLen = Math.max(1e-4, elbowNow.distanceTo(wristNow));
-
-    // Measure the actual right-side direction from the RightArm bind pose.
-    // It is used only to choose a natural elbow bend, never as the hand target.
-    const outward = elbowNow.clone().sub(shoulder);
-    outward.y = 0;
-    if (outward.lengthSq() < 1e-6) {
-      console.warn('[RIVALS] RightArm side direction could not be measured.');
-      return;
-    }
-    outward.normalize();
-
-    // Aim the RIGHT arm forward, in front of the chest, instead of extending
-    // it sideways. The rifle stays parented to RightHand.
-    const forward = new THREE.Vector3(0, 0, -1)
-      .applyQuaternion(this.model.getWorldQuaternion(new THREE.Quaternion()))
-      .setY(0)
-      .normalize();
-    if (forward.lengthSq() < 1e-6) return;
-    const totalReach = upperLen + foreLen;
-    // 0.84 reach pulls the right hand a little closer to the chest and
-    // increases the downward elbow bend without disturbing the rifle grip.
-    const target = shoulder.clone().addScaledVector(forward, totalReach * 0.84);
-
-    // Bend the elbow DOWNWARD, not out to the character's side.
-    // The IK points the elbow below the shoulder-to-hand line while the hand
-    // stays forward on the rifle grip.
-    const toTarget = target.clone().sub(shoulder);
-    const distance = Math.max(1e-4, toTarget.length());
-    const direction = toTarget.normalize();
-    const reach = THREE.MathUtils.clamp(distance,
-      Math.abs(upperLen - foreLen) + 1e-4, upperLen + foreLen - 1e-4);
-    const along = (upperLen * upperLen - foreLen * foreLen + reach * reach) / (2 * reach);
-    const bendLen = Math.sqrt(Math.max(0, upperLen * upperLen - along * along));
-    const bend = new THREE.Vector3(0, -1, 0)
-      .addScaledVector(direction, -new THREE.Vector3(0, -1, 0).dot(direction))
-      .normalize();
-    const elbowTarget = shoulder.clone()
-      .addScaledVector(direction, along)
-      .addScaledVector(bend, bendLen);
-
-    const aimBone = (bone, child, point) => {
-      this.model.updateWorldMatrix(true, true);
-      const origin = bone.getWorldPosition(new THREE.Vector3());
-      const current = child.getWorldPosition(new THREE.Vector3()).sub(origin).normalize();
-      const desired = point.clone().sub(origin).normalize();
-      if (current.lengthSq() < 1e-6 || desired.lengthSq() < 1e-6) return;
-      const delta = new THREE.Quaternion().setFromUnitVectors(current, desired);
-      const desiredWorld = delta.multiply(bone.getWorldQuaternion(new THREE.Quaternion()));
-      const parentWorld = bone.parent.getWorldQuaternion(new THREE.Quaternion());
-      bone.quaternion.copy(parentWorld.invert().multiply(desiredWorld));
-    };
-
-    aimBone(arm.upper, arm.forearm, elbowTarget);
-    aimBone(arm.forearm, arm.hand, target);
-    this.model.updateWorldMatrix(true, true);
-
-    // The arm IK changes the RightHand rotation. Counter-rotate the rifle
-    // after the IK so its barrel stays horizontal and points forward instead
-    // of inheriting the wrist's nearly-vertical orientation.
-    if (rig.rifle) {
-      const handWorld = arm.hand.getWorldQuaternion(new THREE.Quaternion());
-      const modelWorld = this.model.getWorldQuaternion(new THREE.Quaternion());
-      rig.rifle.quaternion.copy(handWorld.invert().multiply(modelWorld));
-
-      // Re-seat the pistol grip in the palm after correcting the rifle angle.
-      const gripInRifle = new THREE.Vector3(0, -6.5, 4);
-      rig.rifle.position.copy(gripInRifle.applyQuaternion(rig.rifle.quaternion).negate());
-      this.model.updateWorldMatrix(true, true);
-    }
-
-    // Bring the LEFT hand onto the rifle foregrip for a proper two-handed hold.
-    // Solve after the rifle's final orientation so the support hand follows it.
-    const supportArm = rig.leftArm;
-    if (supportArm && rig.rifle) {
-      supportArm.upper.quaternion.copy(supportArm.baseUpper);
-      supportArm.forearm.quaternion.copy(supportArm.baseForearm);
-      supportArm.hand.quaternion.copy(supportArm.baseHand);
-      this.model.updateWorldMatrix(true, true);
-
-      const supportShoulder = supportArm.upper.getWorldPosition(new THREE.Vector3());
-      const supportElbowNow = supportArm.forearm.getWorldPosition(new THREE.Vector3());
-      const supportWristNow = supportArm.hand.getWorldPosition(new THREE.Vector3());
-      const supportUpperLen = Math.max(1e-4, supportShoulder.distanceTo(supportElbowNow));
-      const supportForeLen = Math.max(1e-4, supportElbowNow.distanceTo(supportWristNow));
-      const gripWorld = rig.rifle.localToWorld(rig.foregripLocal.clone());
-      const toGrip = gripWorld.clone().sub(supportShoulder);
-      const gripDistance = toGrip.length();
-      if (gripDistance > 1e-5) {
-        const supportDirection = toGrip.normalize();
-        const maxReach = supportUpperLen + supportForeLen - 1e-4;
-        const minReach = Math.abs(supportUpperLen - supportForeLen) + 1e-4;
-        const supportReach = THREE.MathUtils.clamp(gripDistance, minReach, maxReach);
-        const supportAlong = (supportUpperLen * supportUpperLen - supportForeLen * supportForeLen + supportReach * supportReach) / (2 * supportReach);
-        const supportBendLen = Math.sqrt(Math.max(0, supportUpperLen * supportUpperLen - supportAlong * supportAlong));
-
-        // Give the LEFT elbow a clear sideways/outward bend instead of a stiff straight line.
-        // The left side is opposite the model's local right direction; keep a small downward bias.
-        const modelRight = new THREE.Vector3(1, 0, 0)
-          .applyQuaternion(this.model.getWorldQuaternion(new THREE.Quaternion())).normalize();
-        const sideBend = modelRight.clone().multiplyScalar(-1.0)
-          .add(new THREE.Vector3(0, -0.28, 0));
-        sideBend.addScaledVector(supportDirection, -sideBend.dot(supportDirection));
-        if (sideBend.lengthSq() < 1e-6) sideBend.copy(modelRight).multiplyScalar(-1);
-        sideBend.normalize();
-        const supportElbowTarget = supportShoulder.clone()
-          .addScaledVector(supportDirection, supportAlong)
-          .addScaledVector(sideBend, supportBendLen);
-        aimBone(supportArm.upper, supportArm.forearm, supportElbowTarget);
-        aimBone(supportArm.forearm, supportArm.hand, gripWorld);
-        this.model.updateWorldMatrix(true, true);
-      }
-    }
+    poseThirdPersonWeaponArms(this.model, this.model?.userData?.weaponRig);
   }
   _loop() {
     if (!this.running) return;
@@ -2287,6 +2245,3 @@ async function boot() {
   }
 }
 boot();
-
-
-

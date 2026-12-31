@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#03050a">
+<title>NEMORIS — Enter The Realm</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    min-height:100vh;background:#03050a;color:white;
+    font-family:'Rajdhani',sans-serif;overflow:hidden
+}
+body::before{
+    content:"";position:fixed;inset:0;
+    background:radial-gradient(ellipse at 50% 45%,#10203b 0%,transparent 55%),
+    linear-gradient(135deg,#03050a,#07101d,#03050a);z-index:-2
+}
+.grid{
+    position:fixed;inset:0;
+    background-image:linear-gradient(#19a9ff0b 1px,transparent 1px),
+    linear-gradient(90deg,#19a9ff0b 1px,transparent 1px);
+    background-size:55px 55px;
+    mask-image:linear-gradient(to bottom,transparent,black,transparent);
+    z-index:-1
+}
+.glow{
+    position:absolute;width:350px;height:350px;border-radius:50%;
+    filter:blur(110px);opacity:.18;pointer-events:none
+}
+.blue{background:#008cff;top:20%;left:-150px}
+.red{background:#ff294f;bottom:5%;right:-150px}
+
+header{
+    position:absolute;top:0;left:0;width:100%;padding:28px 7%;
+    display:flex;justify-content:space-between;align-items:center
+}
+.brand{
+    font-family:'Orbitron',sans-serif;font-size:17px;
+    font-weight:800;letter-spacing:5px
+}
+.status{color:#19a9ff;font-size:12px;letter-spacing:3px}
+.status::before{
+    content:"";display:inline-block;width:7px;height:7px;
+    background:#19a9ff;border-radius:50%;margin-right:10px;
+    box-shadow:0 0 12px #19a9ff
+}
+main{
+    min-height:100vh;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;text-align:center;
+    padding:30px 20px
+}
+.pre-title{
+    color:#19a9ff;font-size:13px;letter-spacing:7px;
+    margin-bottom:30px;animation:fadeUp 1s ease both
+}
+h1{
+    font-family:'Orbitron',sans-serif;
+    font-size:clamp(43px,10vw,110px);font-weight:900;
+    letter-spacing:clamp(5px,1.5vw,18px);
+    background:linear-gradient(110deg,#fff,#19a9ff 45%,#fff 65%,#ff294f);
+    background-size:200% auto;color:transparent;
+    background-clip:text;-webkit-background-clip:text;
+    animation:shine 5s linear infinite,fadeUp 1.2s ease both;
+    filter:drop-shadow(0 0 25px #19a9ff35)
+}
+.line{
+    width:120px;height:2px;
+    background:linear-gradient(90deg,#19a9ff,#ff294f);
+    margin:35px auto;box-shadow:0 0 15px #19a9ff
+}
+.tagline{
+    font-size:clamp(15px,2vw,21px);
+    letter-spacing:5px;color:#a8b8ca;
+    animation:fadeUp 1.5s ease both
+}
+.description{
+    color:#64758b;font-size:15px;
+    letter-spacing:2px;margin-top:16px
+}
+.launch-btn{
+    position:relative;margin-top:55px;padding:18px 55px;
+    background:linear-gradient(110deg,#087ac5,#19a9ff);
+    border:1px solid #65caff;color:white;
+    font-family:'Orbitron',sans-serif;font-size:13px;
+    font-weight:700;letter-spacing:4px;cursor:pointer;
+    transition:.3s;box-shadow:0 0 25px #19a9ff35;
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),
+    calc(100% - 10px) 100%,0 100%,0 10px)
+}
+.launch-btn:hover{
+    transform:translateY(-4px);
+    background:linear-gradient(110deg,#19a9ff,#ff294f);
+    box-shadow:0 0 40px #19a9ff70
+}
+.launch-btn:disabled{opacity:.7;cursor:wait}
+#accessMessage{
+    min-height:20px;margin-top:22px;
+    font-size:12px;letter-spacing:2px;color:#64758b
+}
+#accessMessage a{color:#19a9ff;text-decoration:none}
+.bottom{
+    position:absolute;bottom:30px;width:100%;
+    text-align:center;color:#526175;font-size:11px;
+    letter-spacing:3px
+}
+.bottom span{color:#19a9ff}
+
+@keyframes shine{to{background-position:200% center}}
+@keyframes fadeUp{
+    from{opacity:0;transform:translateY(20px)}
+    to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:600px){
+    header{padding:23px 6%}
+    .brand{font-size:13px;letter-spacing:3px}
+    .status{font-size:9px;letter-spacing:1px}
+    .tagline{letter-spacing:3px}
+    .launch-btn{padding:17px 35px}
+}
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+        animation-duration:.01ms!important;
+        transition-duration:.01ms!important
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="grid"></div>
+<div class="glow blue"></div>
+<div class="glow red"></div>
+
+<header>
+    <div class="brand">NEMORIS</div>
+    <div class="status">SYSTEM ONLINE</div>
+</header>
+
+<main>
+    <div class="pre-title">THE NEXT GENERATION BEGINS</div>
+    <h1>NEMORIS</h1>
+    <div class="line"></div>
+
+    <div class="tagline">ENTER A NEW DIGITAL REALM</div>
+
+    <p class="description">
+        YOUR WORLD. YOUR EXPERIENCE. YOUR REALM.
+    </p>
+
+    <button class="launch-btn" id="launchBtn" style="display:none">
+        LAUNCH NOW &nbsp; →
+    </button>
+
+    <div id="accessMessage">INITIALISING LAUNCH SYSTEM...</div>
+</main>
+
+<div class="bottom">
+    <span>NEMORIS</span> &nbsp; © 2026 &nbsp; ALL SYSTEMS READY
+</div>
+
+<script>
+const SUPABASE_URL = "https://qfkxvflyzucvkeyucbzn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Se88Rw_onDUYfnMHxogs2g_q6WGY_3T";
+
+const MAIN_SITE = "https://inter-rivalry.github.io/Nemoris/";
+
+const AUTHORIZED_USERS = [
+    "d64bdb7c-7189-4d73-ab95-1723f97528fe",
+    "3cf19610-c459-4010-91fc-c9df5518d612"
+];
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const launchBtn = document.getElementById("launchBtn");
+const accessMessage = document.getElementById("accessMessage");
+
+let currentUser = null;
+let checking = false;
+let redirecting = false;
+
+function enterNemoris(){
+    if(redirecting) return;
+    redirecting = true;
+    window.location.replace(MAIN_SITE);
+}
+
+async function checkLaunchStatus(){
+    if(redirecting || checking) return;
+
+    checking = true;
+
+    try{
+        const {data,error} = await client
+            .from("nemoris_launch_state")
+            .select("is_launched")
+            .eq("id",1)
+            .maybeSingle();
+
+        if(error) throw error;
+
+        if(data?.is_launched){
+            accessMessage.textContent = "NEMORIS IS NOW LIVE...";
+            enterNemoris();
+            return;
+        }
+    }catch(error){
+        console.error("Launch status error:",error);
+        accessMessage.textContent = "LAUNCH SYSTEM TEMPORARILY UNAVAILABLE";
+    }finally{
+        checking = false;
+    }
+}
+
+async function initialiseLaunch(){
+    try{
+        await checkLaunchStatus();
+
+        if(redirecting) return;
+
+        const {data:{user},error} = await client.auth.getUser();
+
+        if(error) throw error;
+
+        currentUser = user;
+
+        if(user && AUTHORIZED_USERS.includes(user.id)){
+            launchBtn.style.display = "block";
+            accessMessage.textContent = "AUTHORISED ACCESS VERIFIED";
+        }else if(!user){
+            launchBtn.style.display = "none";
+            accessMessage.innerHTML =
+                'SIGN IN THROUGH <a href="./index.html">NEMORIS</a> TO ACCESS LAUNCH CONTROLS';
+        }else{
+            launchBtn.style.display = "none";
+            accessMessage.textContent = "LAUNCH CONTROLS RESTRICTED";
+        }
+
+    }catch(error){
+        console.error("Initialisation error:",error);
+        accessMessage.textContent = "COULD NOT VERIFY ACCESS";
+    }
+}
+
+launchBtn.addEventListener("click",async()=>{
+    if(!currentUser || !AUTHORIZED_USERS.includes(currentUser.id)){
+        accessMessage.textContent = "ACCESS DENIED";
+        return;
+    }
+
+    launchBtn.disabled = true;
+    launchBtn.textContent = "ACTIVATING...";
+
+    try{
+        const {data,error} = await client
+            .from("nemoris_launch_state")
+            .update({
+                is_launched:true,
+                launched_at:new Date().toISOString(),
+                launched_by:currentUser.id
+            })
+            .eq("id",1)
+            .eq("is_launched",false)
+            .select("is_launched")
+            .maybeSingle();
+
+        if(error) throw error;
+
+        if(data?.is_launched){
+            accessMessage.textContent = "NEMORIS LAUNCH ACTIVATED";
+            launchBtn.textContent = "LAUNCH SUCCESSFUL";
+            setTimeout(enterNemoris,700);
+        }else{
+            await checkLaunchStatus();
+
+            if(!redirecting){
+                accessMessage.textContent = "LAUNCH STATUS COULD NOT BE UPDATED";
+                launchBtn.disabled = false;
+                launchBtn.textContent = "LAUNCH NOW →";
+            }
+        }
+
+    }catch(error){
+        console.error("Launch activation error:",error);
+        accessMessage.textContent = "LAUNCH ERROR: " + error.message;
+        launchBtn.disabled = false;
+        launchBtn.textContent = "LAUNCH NOW →";
+    }
+});
+
+initialiseLaunch();
+
+// Visitors already on this page will also be redirected
+// when either authorised account activates the launch.
+setInterval(checkLaunchStatus,3000);
+</script>
+
+</body>
+</html>

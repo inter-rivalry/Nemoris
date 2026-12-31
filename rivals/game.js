@@ -2057,6 +2057,31 @@ async function initFriendsSystem() {
   const searchBtn = $('friend-search-btn');
   if (!searchBtn) return;
   searchBtn.addEventListener('click', searchRivals);
+  const joinRoomBtn = $('join-room-btn');
+const joinRoomCode = $('join-room-code');
+if (joinRoomBtn && joinRoomCode) {
+  const joinTypedRoom = async () => {
+    const code = joinRoomCode.value.trim().toUpperCase();
+    if (!code) { toast('ENTER A ROOM CODE'); joinRoomCode.focus(); return; }
+    joinRoomBtn.disabled = true;
+    const oldText = joinRoomBtn.textContent;
+    joinRoomBtn.textContent = 'JOINING…';
+    try {
+      const joined = await net.joinRoom(code);
+      if (!joined?.ok) throw new Error(joined?.message || joined?.reason || 'ROOM NOT FOUND OR FULL');
+      $('lobby').classList.add('hidden');
+      showRoomUI();
+      joinRoomCode.value = '';
+    } catch (err) {
+      toast(err?.message || 'COULD NOT JOIN ROOM');
+    } finally {
+      joinRoomBtn.disabled = false;
+      joinRoomBtn.textContent = oldText;
+    }
+  };
+  joinRoomBtn.addEventListener('click', joinTypedRoom);
+  joinRoomCode.addEventListener('keydown', e => { if (e.key === 'Enter') joinTypedRoom(); });
+}
   $('create-friend-lobby')?.addEventListener('click', async () => {
     const btn = $('create-friend-lobby'); btn.disabled = true;
     try { const roomMode = gameMode === 'hardcore' ? 'hardcore' : 'standard'; const result = await net.createRoom(roomMode === 'hardcore' ? 5 : 3, roomMode); if (!result.ok) throw new Error(result.message || result.reason || 'Could not create lobby'); showRoomUI(); toast('FRIEND LOBBY CREATED · INVITE YOUR FRIENDS'); }

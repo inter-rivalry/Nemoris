@@ -2065,7 +2065,18 @@ function bindLobby() {
     try {
       if (!net.room || !net.isHost) throw new Error('Only the room host can start this match.');
       const { data: playersList, error: playersError } = await net.client.from('room_players').select('*').eq('room_id', net.room.id); if (playersError) throw playersError;
-      const list = playersList || []; const blue = list.filter(p => p.team === 'blue'); const red = list.filter(p => p.team === 'red'); if (list.length !== 2 || blue.length !== 1 || red.length !== 1) throw new Error('A 1V1 needs exactly two players: one on BLUE and one on RED.'); if (!list.every(p => p.ready === true)) throw new Error('Both players must press READY before starting.');
+      const list = playersList || [];
+const blueCount = list.filter(p => p.team === 'blue').length;
+const redCount = list.filter(p => p.team === 'red').length;
+
+if (!blueCount || !redCount) {
+  throw new Error('Need at least one player on each team.');
+}
+
+if (!list.every(p => p.ready === true)) {
+  throw new Error('ALL PLAYERS MUST BE READY.');
+}
+       if (!list.every(p => p.ready === true)) throw new Error('Both players must press READY before starting.');
       const r = await net.startMatch(); if (!r.ok) throw new Error(r.reason || 'Supabase did not create the match.'); if (!r.match) throw new Error('The server reported success but returned no match record.');
       showRoomMessage('Match created. Loading arena…'); enterMatch(r.match, r.players || list);
     } catch (err) { console.error('[RIVALS] Start match failed:', err); showRoomMessage('START FAILED: ' + (err?.message || String(err))); btn.textContent = 'TRY START AGAIN'; } finally { delete btn.dataset.starting; if (!$('room').classList.contains('hidden')) btn.disabled = false; }

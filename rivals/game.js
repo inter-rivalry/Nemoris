@@ -2018,7 +2018,7 @@ function showLobby() {
 function bindLobby() {
   $('lobby').addEventListener('pointerdown', () => { lockLandscape(); audio.init(); audio.resume(); }, { once: true });
   document.querySelectorAll('.mode-tabs .tab').forEach(btn => {
-    btn.addEventListener('click', () => { audio.uiClick(); gameMode = btn.dataset.mode; teamSize = gameMode === 'hardcore' ? 5 : 3; document.querySelectorAll('.mode-tabs .tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); $('mode-desc').textContent = MODES[gameMode].desc; $('practice-panel').classList.toggle('hidden', gameMode !== 'practice'); $('match-panel').classList.toggle('hidden', gameMode === 'practice'); });
+    btn.addEventListener('click', () => { audio.uiClick(); gameMode = btn.dataset.mode; teamSize = 1; document.querySelectorAll('.mode-tabs .tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); $('mode-desc').textContent = MODES[gameMode].desc; $('practice-panel').classList.toggle('hidden', gameMode !== 'practice'); $('match-panel').classList.toggle('hidden', gameMode === 'practice'); });
   });
   document.querySelectorAll('.diff-tab').forEach(btn => {
     btn.addEventListener('click', () => { audio.uiClick(); practiceDifficulty = btn.dataset.diff; document.querySelectorAll('.diff-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); });
@@ -2029,7 +2029,7 @@ function bindLobby() {
   $('sens-slider').addEventListener('input', e => { aim.sensitivity = +e.target.value; store.set('rivals-sens', aim.sensitivity); $('sens-val').textContent = aim.sensitivity.toFixed(1); });
   $('assist-slider').addEventListener('input', e => { aim.assistStrength = +e.target.value / 100; store.set('rivals-assist', aim.assistStrength); $('assist-val').textContent = e.target.value + '%'; });
   $('vol-slider').addEventListener('input', e => { store.set('rivals-vol', e.target.value); $('vol-val').textContent = e.target.value + '%'; audio.setVolume(e.target.value / 100); });
-  let teamSize = gameMode === 'hardcore' ? 5 : 3;
+  let teamSize = 1; // RIVALS online matchmaking is 1V1
 
   $('btn-range').addEventListener('click', () => { audio.uiClick(); enterPractice('range'); });
   $('btn-botmatch').addEventListener('click', () => { audio.uiClick(); enterPractice('botmatch'); });
@@ -2042,7 +2042,7 @@ function bindLobby() {
     try {
       if (!net.room || !net.isHost) throw new Error('Only the room host can start this match.');
       const { data: playersList, error: playersError } = await net.client.from('room_players').select('*').eq('room_id', net.room.id); if (playersError) throw playersError;
-      const list = playersList || []; const blueCount = list.filter(p => p.team === 'blue').length; const redCount = list.filter(p => p.team === 'red').length; if (!blueCount || !redCount) throw new Error('Need at least one player on each team.');
+      const list = playersList || []; const blue = list.filter(p => p.team === 'blue'); const red = list.filter(p => p.team === 'red'); if (list.length !== 2 || blue.length !== 1 || red.length !== 1) throw new Error('A 1V1 needs exactly two players: one on BLUE and one on RED.'); if (!list.every(p => p.ready === true)) throw new Error('Both players must press READY before starting.');
       const r = await net.startMatch(); if (!r.ok) throw new Error(r.reason || 'Supabase did not create the match.'); if (!r.match) throw new Error('The server reported success but returned no match record.');
       showRoomMessage('Match created. Loading arena…'); enterMatch(r.match, r.players || list);
     } catch (err) { console.error('[RIVALS] Start match failed:', err); showRoomMessage('START FAILED: ' + (err?.message || String(err))); btn.textContent = 'TRY START AGAIN'; } finally { delete btn.dataset.starting; if (!$('room').classList.contains('hidden')) btn.disabled = false; }
@@ -2057,8 +2057,6 @@ async function initFriendsSystem() {
   const searchBtn = $('friend-search-btn');
   if (!searchBtn) return;
   searchBtn.addEventListener('click', searchRivals);
-
-  // Join an existing friend room using its room code.
   const joinRoomBtn = $('join-room-btn');
   const joinRoomCode = $('join-room-code');
   if (joinRoomBtn && joinRoomCode) {
@@ -2086,7 +2084,7 @@ async function initFriendsSystem() {
   }
   $('create-friend-lobby')?.addEventListener('click', async () => {
     const btn = $('create-friend-lobby'); btn.disabled = true;
-    try { const roomMode = gameMode === 'hardcore' ? 'hardcore' : 'standard'; const result = await net.createRoom(roomMode === 'hardcore' ? 5 : 3, roomMode); if (!result.ok) throw new Error(result.message || result.reason || 'Could not create lobby'); showRoomUI(); toast('FRIEND LOBBY CREATED · INVITE YOUR FRIENDS'); }
+    try { const roomMode = gameMode === 'hardcore' ? 'hardcore' : 'standard'; const result = await net.createRoom(1, roomMode); if (!result.ok) throw new Error(result.message || result.reason || 'Could not create lobby'); showRoomUI(); toast('FRIEND LOBBY CREATED · INVITE YOUR FRIENDS'); }
     catch (err) { toast(err.message || 'COULD NOT CREATE LOBBY'); } finally { btn.disabled = false; }
   });
   $('friend-search').addEventListener('keydown', e => { if (e.key === 'Enter') searchRivals(); });
@@ -2183,52 +2181,30 @@ function showRoomMessage(message) {
   el.textContent = message; el.classList.remove('hidden');
 }
 
-let matchCountdownTimer = null;
-let matchCountdownValue = 5;
 function stopMatchCountdown(message = 'WAITING FOR PLAYERS') {
-  if (matchCountdownTimer) clearInterval(matchCountdownTimer);
-  matchCountdownTimer = null;
   const el = $('match-countdown'); if (el) el.textContent = message;
 }
 function syncMatchCountdown(list) {
   if (!net.room || $('room').classList.contains('hidden')) return;
-  const cap = Number(net.room.team_size);
   const blue = list.filter(p => p.team === 'blue');
   const red = list.filter(p => p.team === 'red');
-  const full = blue.length === cap && red.length === cap && list.length === cap * 2;
-  const allReady = full && list.every(p => p.ready === true);
-  if (!allReady) {
-    stopMatchCountdown(full ? 'ALL PLAYERS MUST BE READY' : `WAITING FOR PLAYERS · ${list.length}/${cap * 2}`);
-    return;
+  const oneVsOneReady = list.length === 2 && blue.length === 1 && red.length === 1 && list.every(p => p.ready === true);
+  const startBtn = $('btn-start');
+  if (startBtn) {
+    const canHostStart = oneVsOneReady && !!net.isHost;
+    startBtn.classList.toggle('hidden', !canHostStart);
+    startBtn.disabled = !canHostStart;
+    if (!startBtn.dataset.starting) startBtn.textContent = 'START 1V1 MATCH';
   }
-  if (matchCountdownTimer) return;
-  matchCountdownValue = 5;
-  const tick = async () => {
-    if (!net.room || $('room').classList.contains('hidden')) return stopMatchCountdown();
-    $('match-countdown').textContent = `MATCH STARTING IN ${matchCountdownValue}…`;
-    if (matchCountdownValue === 0) {
-      stopMatchCountdown('DEPLOYING…');
-      if (net.isHost) {
-        try {
-          const result = await net.startMatch();
-          if (!result.ok) throw new Error(result.message || result.reason || 'Could not start match');
-          if (result.match) enterMatch(result.match, result.players || list);
-        } catch (error) {
-          console.error('[RIVALS] Match auto-start failed:', error);
-          showRoomMessage('MATCH START FAILED: ' + (error.message || error));
-        }
-      }
-      return;
-    }
-    matchCountdownValue--;
-  };
-  tick();
-  matchCountdownTimer = setInterval(tick, 1000);
+  const status = $('match-countdown');
+  if (status) status.textContent = oneVsOneReady
+    ? (net.isHost ? 'BOTH PLAYERS READY · START WHENEVER YOU WANT' : 'BOTH PLAYERS READY · WAITING FOR HOST')
+    : `WAITING FOR 1V1 · ${list.length}/2 PLAYERS${list.length === 2 ? ' · BOTH MUST BE READY' : ''}`;
 }
 
 function showRoomUI() {
   const friendsModule = $('friends-module'); if (friendsModule) $('room').querySelector('.room-panel').appendChild(friendsModule);
-  $('lobby').classList.add('hidden'); $('room').classList.remove('hidden'); $('room-code-display').textContent = net.room?.code || 'MATCH FOUND'; $('match-lobby-subtitle').textContent = `${net.room.mode === 'hardcore' ? 'HARDCORE · 5 VS 5' : 'STANDARD · 3 VS 3'} · ASSEMBLING SQUADS`; stopMatchCountdown();
+  $('lobby').classList.add('hidden'); $('room').classList.remove('hidden'); $('room-code-display').textContent = net.room?.code || 'MATCH FOUND'; $('match-lobby-subtitle').textContent = '1 VS 1 · ONE PLAYER PER TEAM · READY WHEN YOU ARE'; stopMatchCountdown();
   const status = $('room-start-message'); if (status) status.textContent = '';
   net.subscribeRoom({
     onPlayers: list => { renderRoomPlayers(list); syncMatchCountdown(list); },
@@ -2255,7 +2231,6 @@ function renderRoomPlayers(list) {
     <div class="team-vs"><span>RIVALS</span><b>VS</b><i>✦</i></div>
     <div class="team-col red"><div class="v-team-title"><span>02</span><div><h3>RED SQUAD</h3><small>${red.length} / ${cap} PLAYERS</small></div></div><ul>${slots(red, 'red')}</ul></div>`;
   const me = list.find(p => p.user_id === localId); $('btn-ready').textContent = me?.ready ? 'UNREADY' : 'READY';
-  $('btn-start').classList.add('hidden');
 }
 
 async function boot() {

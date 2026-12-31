@@ -2033,7 +2033,30 @@ function bindLobby() {
 
   $('btn-range').addEventListener('click', () => { audio.uiClick(); enterPractice('range'); });
   $('btn-botmatch').addEventListener('click', () => { audio.uiClick(); enterPractice('botmatch'); });
-  $('btn-find').addEventListener('click', async () => { audio.uiClick(); const r = await net.findMatch(teamSize, gameMode); if (!r.ok) return toast(r.needs_sql ? 'Apply the matchmaking SQL setup first.' : (r.message || r.reason || 'Could not find a match')); showRoomUI(); });
+  $('btn-find').addEventListener('click', async () => {
+    const findBtn = $('btn-find');
+    if (findBtn.disabled) return;
+    audio.uiClick();
+    const oldLabel = findBtn.textContent;
+    findBtn.disabled = true;
+    findBtn.textContent = 'FINDING MATCH…';
+    try {
+      if (!net?.client || !net.user) throw new Error('Please sign in again before finding a match.');
+      // Keep public matchmaking on its original path; friendly rooms use net.createRoom().
+      const result = await net.findMatch(teamSize, gameMode);
+      if (!result?.ok) {
+        toast(result?.needs_sql ? 'Apply the matchmaking SQL setup first.' : (result?.message || result?.reason || 'Could not find a match'));
+        return;
+      }
+      showRoomUI();
+    } catch (err) {
+      console.error('[RIVALS] Find match failed:', err);
+      toast(err?.message || 'COULD NOT FIND A MATCH');
+    } finally {
+      findBtn.disabled = false;
+      findBtn.textContent = oldLabel;
+    }
+  });
   $('btn-leave').addEventListener('click', async () => { audio.uiClick(); stopMatchCountdown(); await net.leaveRoom(); returnFriendsModuleToLobby(); $('room').classList.add('hidden'); $('lobby').classList.remove('hidden'); });
   $('btn-ready').addEventListener('click', async () => { audio.uiClick(); const me = (await net.client.from('room_players').select('*').eq('room_id', net.room.id).eq('user_id', localId).maybeSingle()).data; await net.setReady(!me?.ready); });
   $('btn-start').addEventListener('click', async () => {

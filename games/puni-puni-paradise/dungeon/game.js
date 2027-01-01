@@ -314,25 +314,30 @@
       return;
     }
 
-    const depth = 22;
+        const depth = 22;
+
+    // Side faces — use floor palette instead of hardcoded green
+    const sideA = palette.wallTop || "#6b9e46";
+    const sideB = palette.wall    || "#538236";
 
     polygon([
       { x: p.x - halfW, y: p.y },
       { x: p.x, y: p.y + halfH },
       { x: p.x, y: p.y + halfH + depth },
       { x: p.x - halfW, y: p.y + depth }
-    ], "#6b9e46", "#588537");
+    ], sideA, "rgba(0,0,0,0.25)");
 
     polygon([
       { x: p.x, y: p.y + halfH },
       { x: p.x + halfW, y: p.y },
       { x: p.x + halfW, y: p.y + depth },
       { x: p.x, y: p.y + halfH + depth }
-    ], "#538236", "#416b28");
+    ], sideB, "rgba(0,0,0,0.3)");
 
     tileDiamond(p, halfW, halfH, ground, "rgba(0,0,0,0.1)");
 
-    ctx.strokeStyle = "#9ee076";
+    // Edge line — same design as before, now uses floor accent
+    ctx.strokeStyle = palette.accent || "#9ee076";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(p.x - halfW + 6, p.y + 2);

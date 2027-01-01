@@ -1971,6 +1971,7 @@ function loop() {
 
 function enterMatch(match, allPlayers) {
   if (lobbyPreview) { lobbyPreview.dispose(); lobbyPreview = null; }
+  isHost = !!net.isHost;   // ← sync local host flag from net
   lockLandscape(); matchId = match.id; matchMode = match.mode || 'standard'; roundTime = MODES[matchMode].matchTime; scoreBlue = match.blue_score || 0; scoreRed = match.red_score || 0;
   gameOver = false; practiceMode = false; kills = deaths = captures = headshots = 0; matchElapsed = 0;
   $('lobby').classList.add('hidden'); $('room').classList.add('hidden'); $('hud').classList.remove('hidden'); if (touch) $('mobile').classList.remove('hidden');

@@ -1318,8 +1318,9 @@ function onFlagUpdate(d) {
     if (!carrier || !carrier.alive) return;
     
     const ownBaseX = carrier.team === 'blue' ? -21 : 21;
-    const cx = carrier.group ? carrier.group.position.x : carrier.position.x;
-    const cz = carrier.group ? carrier.group.position.z : carrier.position.z;
+    const carrierPos = carrier.targetPos || carrier.group?.position || carrier.position;
+    const cx = carrierPos.x;
+    const cz = carrierPos.z;
     
     const dx = cx - ownBaseX; const dz = cz;
     if (dx * dx + dz * dz > (TREASURE_RANGE + 3) * (TREASURE_RANGE + 3)) return; // +3 grace for lag
@@ -1341,8 +1342,9 @@ function onFlagUpdate(d) {
     const stealer = findEntityById(d.stealer);
     if (!stealer || !stealer.alive || stealer.team === d.team) return;
     
-    const sx = stealer.group ? stealer.group.position.x : stealer.position.x;
-    const sz = stealer.group ? stealer.group.position.z : stealer.position.z;
+    const stealPos = stealer.targetPos || stealer.group?.position || stealer.position;
+    const sx = stealPos.x;
+    const sz = stealPos.z;
     
     const dx = sx - f.mesh.position.x; const dz = sz - f.mesh.position.z;
     if (dx * dx + dz * dz > (STEAL_RANGE + 3) * (STEAL_RANGE + 3)) return; // +3 grace for lag

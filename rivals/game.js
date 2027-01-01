@@ -1733,15 +1733,50 @@ function doSteal() {
   audio.dash();
 }
 function doTreasure() {
-  const enemyTeam = localTeam === 'blue' ? 'red' : 'blue'; const f = flags[enemyTeam];
+  const enemyTeam = localTeam === 'blue' ? 'red' : 'blue';
+  const f = flags[enemyTeam];
+
   if (!f || f.carrier !== localId) return;
-  const baseX = localTeam === 'blue' ? -21 : 21; const dx = camera.position.x - baseX, dz = camera.position.z;
+
+  const baseX = localTeam === 'blue' ? -21 : 21;
+  const dx = camera.position.x - baseX;
+  const dz = camera.position.z;
+
   if (dx * dx + dz * dz > TREASURE_RANGE * TREASURE_RANGE) return;
+
   if (practiceMode) {
-    if (localTeam === 'blue') scoreBlue++; else scoreRed++;
-    f.carrier = null; f.mesh.position.copy(f.basePos); captures++; toast('TREASURED'); updateHud(); audio.capture();
-    if (scoreBlue >= CAPTURES_TO_WIN || scoreRed >= CAPTURES_TO_WIN) endMatch(scoreBlue >= CAPTURES_TO_WIN ? 'blue' : 'red');
-  } else { net.broadcastMatch('flag', { type: 'capture', team: enemyTeam, carrier: localId }); toast('TREASURING'); audio.capture(); }
+    if (localTeam === 'blue') scoreBlue++;
+    else scoreRed++;
+
+    f.carrier = null;
+    f.mesh.position.copy(f.basePos);
+    captures++;
+
+    toast('TREASURED');
+    updateHud();
+    audio.capture();
+
+    if (scoreBlue >= CAPTURES_TO_WIN || scoreRed >= CAPTURES_TO_WIN) {
+      endMatch(scoreBlue >= CAPTURES_TO_WIN ? 'blue' : 'red');
+    }
+
+    return;
+  }
+
+  const request = {
+    type: 'capture',
+    team: enemyTeam,
+    carrier: localId
+  };
+
+  if (isHost) {
+    onFlagUpdate(request);
+  } else {
+    net.broadcastMatch('flag', request);
+  }
+
+  toast('TREASURING');
+  audio.capture();
 }
 function updateFlagButtons() {
   const stealBtn = $('steal-btn'), treasureBtn = $('treasure-btn');

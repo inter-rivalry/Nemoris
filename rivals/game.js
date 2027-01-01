@@ -1698,12 +1698,39 @@ function leaveMatch() {
 }
 
 function doSteal() {
-  const enemyTeam = localTeam === 'blue' ? 'red' : 'blue'; const f = flags[enemyTeam];
+  const enemyTeam = localTeam === 'blue' ? 'red' : 'blue';
+  const f = flags[enemyTeam];
+
   if (!f || f.carrier) return;
-  const dx = camera.position.x - f.mesh.position.x, dz = camera.position.z - f.mesh.position.z;
+
+  const dx = camera.position.x - f.mesh.position.x;
+  const dz = camera.position.z - f.mesh.position.z;
+
   if (dx * dx + dz * dz > STEAL_RANGE * STEAL_RANGE) return;
-  if (practiceMode) { f.carrier = localId; toast('FLAG STOLEN'); audio.dash(); }
-  else { net.broadcastMatch('flag', { type: 'steal', team: enemyTeam, stealer: localId }); toast('STEALING'); audio.dash(); }
+
+  if (practiceMode) {
+    f.carrier = localId;
+    toast('FLAG STOLEN');
+    audio.dash();
+    return;
+  }
+
+  const request = {
+    type: 'steal',
+    team: enemyTeam,
+    stealer: localId
+  };
+
+  if (isHost) {
+    // Host processes its own request directly.
+    onFlagUpdate(request);
+  } else {
+    // Joining player asks the host to process the steal.
+    net.broadcastMatch('flag', request);
+  }
+
+  toast('STEALING');
+  audio.dash();
 }
 function doTreasure() {
   const enemyTeam = localTeam === 'blue' ? 'red' : 'blue'; const f = flags[enemyTeam];

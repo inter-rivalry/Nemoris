@@ -2197,8 +2197,15 @@ function syncMatchCountdown(list) {
   const red = list.filter(p => p.team === 'red');
   const full = blue.length === cap && red.length === cap && list.length === cap * 2;
   const allReady = full && list.every(p => p.ready === true);
+
+  // Friendly lobbies: never auto-start unless the room is genuinely full and all
+  // ready. Hosts in a partial lobby use the manual Start button instead.
   if (!allReady) {
-    stopMatchCountdown(full ? 'ALL PLAYERS MUST BE READY' : `WAITING FOR PLAYERS · ${list.length}/${cap * 2}`);
+    const readyOthers = list.filter(p => p.user_id !== localId && p.ready === true);
+    const canManualStart = !!net.isHost && readyOthers.length >= 1 && blue.length >= 1 && red.length >= 1;
+    if (canManualStart) stopMatchCountdown('READY — HOST CAN START THE MATCH');
+    else if (full) stopMatchCountdown('ALL PLAYERS MUST BE READY');
+    else stopMatchCountdown(`WAITING FOR PLAYERS · ${list.length}/${cap * 2}`);
     return;
   }
   if (matchCountdownTimer) return;
@@ -2254,8 +2261,14 @@ function renderRoomPlayers(list) {
     <div class="team-col blue"><div class="v-team-title"><span>01</span><div><h3>BLUE SQUAD</h3><small>${blue.length} / ${cap} PLAYERS</small></div></div><ul>${slots(blue, 'blue')}</ul></div>
     <div class="team-vs"><span>RIVALS</span><b>VS</b><i>✦</i></div>
     <div class="team-col red"><div class="v-team-title"><span>02</span><div><h3>RED SQUAD</h3><small>${red.length} / ${cap} PLAYERS</small></div></div><ul>${slots(red, 'red')}</ul></div>`;
-  const me = list.find(p => p.user_id === localId); $('btn-ready').textContent = me?.ready ? 'UNREADY' : 'READY';
-  $('btn-start').classList.add('hidden');
+  const me = list.find(p => p.user_id === localId);
+$('btn-ready').textContent = me?.ready ? 'UNREADY' : 'READY';
+
+// Host-only Start button: visible whenever at least one OTHER player is ready.
+const readyOthers = list.filter(p => p.user_id !== localId && p.ready === true);
+const canStart = !!net.isHost && readyOthers.length >= 1;
+$('btn-start').classList.toggle('hidden', !canStart);
+$('btn-start').disabled = !canStart;
 }
 
 async function boot() {

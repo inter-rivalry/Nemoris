@@ -348,7 +348,7 @@
     ctx.stroke();
 
     if (type === "~") {
-      tileDiamond(p, halfW, halfH, palette.water || "#477e91", "rgba(190,240,255,.22)");
+      tileDiamond(p, halfW, halfH, "#4a3b5a", "rgba(190,240,255,.22)");
     } else if (type === "=") {
       tileDiamond(p, halfW, halfH, "#92734e", "#c8a878");
     } else if (type === "^") {

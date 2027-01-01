@@ -163,8 +163,8 @@ makeFloor(1,"Mossy Entrance","The first whisper beneath the island",{
 
       // Spikes along the bridge edges
       spikes:[
-        [9,6],[13,8],[9,11],[13,14],
-        [9,17],[13,19],[16,21],[19,23]
+        [10,6],[12,8],[10,11],[12,14],
+        [10,17],[12,19],[16,21],[19,23]
       ],
 
       bubbles:[[3,10],[4,10],[9,10],[10,10],[15,10],[16,10],[21,10]],

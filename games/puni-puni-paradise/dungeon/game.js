@@ -449,27 +449,34 @@
     ctx.fillText("NEXT FLOOR", x, y - 80);
   }
 
-  function drawSwitch(x, y) {
+    function drawSwitch(x, y) {
     const p = screenPoint(x - 0.5, y - 0.5);
     const halfW = TILE_W / 2 - 1;
     const halfH = TILE_H / 2 - 1;
-    tileDiamond(p, halfW, halfH, "#111111", "#444444");
+    // Black switch tile with bright border
+    tileDiamond(p, halfW, halfH, "#000000", "#c9b3ff");
 
+    // Tall glowing purple beacon so it's visible over shelves
     ctx.save();
-    ctx.translate(x, y - 4);
+    ctx.translate(x, y - 20);
+    const grad = ctx.createLinearGradient(0, -60, 0, 20);
+    grad.addColorStop(0, "rgba(201, 179, 255, 0)");
+    grad.addColorStop(1, "rgba(201, 179, 255, 0.85)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(-10, -60, 20, 70);
+
     ctx.fillStyle = "#c9b3ff";
     ctx.shadowColor = "#b9a3ff";
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 20;
     ctx.beginPath();
-    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = "#eee5ff";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
   }
-
   function drawBubble(p, z = {}) {
     const radius = TILE_W / 2 - 35;
     const progress = z.popping ? Math.min(1, (performance.now() - (z.popAt || 0)) / 500) : 0;

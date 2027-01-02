@@ -89,6 +89,7 @@
   save.completedFloors = Array.isArray(save.completedFloors) ? save.completedFloors : [];
   save.visitedFloors = Array.isArray(save.visitedFloors) && save.visitedFloors.length ? save.visitedFloors : [1];
   save.playerByFloor = save.playerByFloor || {};
+  if (typeof save.hasArmor !== "boolean") save.hasArmor = false;
 
   save.unlockedFloor = Math.max(1, Math.min(floors.length, Number(save.unlockedFloor) || 1));
   save.currentFloor = Math.max(1, Math.min(save.unlockedFloor, Number(save.currentFloor) || 1));
@@ -140,7 +141,7 @@
           enemies.push({ x: ex, y: ey, hp: 3, maxHp: 3, type: "slime" });
         }
       }
-    } else if (floor.id === 3) {
+        } else if (floor.id === 3) {
       for (let i = 0; i < 10; i++) {
         let ex, ey;
         let attempts = 0;
@@ -161,6 +162,16 @@
           enemies.push({ x: ex, y: ey, hp: 2, maxHp: 2, type: "water_slime" });
         }
       }
+    } else if (floor.id === 4) {
+      floor.switches.forEach(([sx, sy]) => {
+        enemies.push({
+          x: sx, y: sy, hp: 25, maxHp: 25,
+          type: "library_guardian",
+          isGuardian: true,
+          homeX: sx, homeY: sy,
+          guardRadius: 4
+        });
+      });
     }
   }
 
@@ -422,10 +433,10 @@
     ctx.fillText("NEXT FLOOR", x, y - 80);
   }
 
-  function drawSwitch(x, y) {
+    function drawSwitch(x, y) {
     ctx.save();
     ctx.translate(x, y - 4);
-    ctx.fillStyle = "#b9a3ff";
+    ctx.fillStyle = "#c9b3ff";
     ctx.shadowColor = "#b9a3ff";
     ctx.shadowBlur = 12;
     ctx.beginPath();

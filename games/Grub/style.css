@@ -1,36 +1,22 @@
-/* ============================================================
-   GRUB — Party Chaos
-   Full stylesheet (desktop + mobile)
-   ============================================================ */
 
-/* ---------- Reset ---------- */
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
 }
 
-/* ---------- Base ---------- */
-html, body {
-  width: 100%;
-  height: 100%;
+body {
   overflow: hidden;
-  background: #1a1a2e;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  color: #fff;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
+  background: #101020;
+  color: white;
+  font-family: Arial, sans-serif;
   touch-action: none;
-  overscroll-behavior: none;
 }
 
-/* ---------- Canvas root ---------- */
 #game-root {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
 }
 
 #game-root canvas {
@@ -39,293 +25,121 @@ html, body {
   height: 100%;
 }
 
-/* ============================================================
-   HUD
-   ============================================================ */
-#hud {
+.screen {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding:
-    calc(12px + env(safe-area-inset-top))
-    calc(16px + env(safe-area-inset-right))
-    12px
-    calc(16px + env(safe-area-inset-left));
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  pointer-events: none;
+  inset: 0;
   z-index: 10;
-}
-
-#timer {
-  font-size: clamp(1.4rem, 4vw, 2.2rem);
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
-  line-height: 1;
-}
-
-#scores {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  max-width: 65vw;
-}
-
-.score-card {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  font-weight: 700;
-  font-size: clamp(0.75rem, 2.5vw, 0.95rem);
-  line-height: 1;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.score-card .dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow: 0 0 6px currentColor;
-}
-
-/* ============================================================
-   Touch Controls
-   ============================================================ */
-#touch-controls {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 15;
-  display: none; /* shown by @media (pointer: coarse) below */
-}
-
-/* --- Virtual joystick --- */
-#joystick-zone {
-  position: absolute;
-  left: calc(24px + env(safe-area-inset-left));
-  bottom: calc(24px + env(safe-area-inset-bottom));
-  width: 140px;
-  height: 140px;
-  pointer-events: auto;
-  touch-action: none;
-}
-
-#joystick-base {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  background: rgba(8, 10, 25, 0.75);
 }
 
-#joystick-knob {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  position: absolute;
-  transition: transform 0.05s linear;
-  pointer-events: none;
-}
-
-/* --- Action buttons --- */
-#action-buttons {
-  position: absolute;
-  right: calc(24px + env(safe-area-inset-right));
-  bottom: calc(24px + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  pointer-events: auto;
-}
-
-.action-btn {
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-weight: 800;
-  font-size: 0.78rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  touch-action: none;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-  transition: transform 0.08s ease, background 0.08s ease;
-}
-
-.action-btn:active {
-  background: rgba(255, 95, 95, 0.6);
-  transform: scale(0.93);
-}
-
-/* ============================================================
-   Overlays (menu + win screen)
-   ============================================================ */
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 20px;
-  text-align: center;
-  background: rgba(10, 10, 25, 0.88);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  padding:
-    calc(24px + env(safe-area-inset-top))
-    calc(24px + env(safe-area-inset-right))
-    calc(24px + env(safe-area-inset-bottom))
-    calc(24px + env(safe-area-inset-left));
-}
-
-.overlay h1 {
-  font-size: clamp(2.5rem, 10vw, 4rem);
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  text-shadow: 0 4px 20px rgba(255, 80, 80, 0.5);
-}
-
-.overlay p {
-  font-size: clamp(1rem, 3.5vw, 1.2rem);
-  opacity: 0.85;
-  max-width: 90vw;
-  line-height: 1.4;
-}
-
-.overlay button {
-  margin-top: 12px;
-  padding: 16px 40px;
-  font-size: 1.1rem;
-  font-weight: 700;
-  border: none;
-  border-radius: 12px;
-  background: #ff5f5f;
-  color: #fff;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 0.12s ease, background 0.12s ease;
-  box-shadow: 0 6px 20px rgba(255, 95, 95, 0.4);
-}
-
-.overlay button:hover {
-  background: #ff7b7b;
-  transform: scale(1.05);
-}
-
-.overlay button:active {
-  transform: scale(0.97);
-  background: #ff7b7b;
-}
-
-/* ============================================================
-   Utility
-   ============================================================ */
 .hidden {
   display: none !important;
 }
 
-/* ============================================================
-   Responsive
-   ============================================================ */
-
-/* Touch devices: show controls */
-@media (pointer: coarse) {
-  #touch-controls {
-    display: block;
-  }
+.menu-content,
+.lobby-panel {
+  width: min(90%, 440px);
+  padding: 35px 25px;
+  text-align: center;
+  background: #171a35;
+  border: 2px solid #7065ff;
+  border-radius: 24px;
+  box-shadow: 0 0 40px rgba(112, 101, 255, 0.25);
 }
 
-/* Small phones — scale controls down */
-@media (max-width: 480px) {
-  #joystick-zone {
-    width: 120px;
-    height: 120px;
-  }
-  #joystick-knob {
-    width: 48px;
-    height: 48px;
-  }
-  .action-btn {
-    width: 66px;
-    height: 66px;
-    font-size: 0.7rem;
-  }
-  #action-buttons {
-    gap: 10px;
-  }
+.game-logo {
+  font-size: clamp(65px, 14vw, 110px);
+  font-weight: 1000;
+  letter-spacing: 8px;
+  color: #ffce48;
+  text-shadow: 5px 5px #e64b68;
 }
 
-/* Landscape phone — tighter vertical space */
-@media (max-height: 480px) and (orientation: landscape) {
-  #joystick-zone {
-    width: 110px;
-    height: 110px;
-  }
-  #joystick-knob {
-    width: 44px;
-    height: 44px;
-  }
-  .action-btn {
-    width: 62px;
-    height: 62px;
-    font-size: 0.68rem;
-  }
-  #hud {
-    padding-top: calc(8px + env(safe-area-inset-top));
-  }
-  .overlay h1 {
-    font-size: clamp(2rem, 6vw, 3rem);
-  }
-  .overlay button {
-    padding: 12px 32px;
-    font-size: 1rem;
-  }
+.subtitle {
+  color: #9e91ff;
+  font-weight: bold;
+  letter-spacing: 5px;
 }
 
-/* Very small screens — compress HUD */
-@media (max-width: 360px) {
-  .score-card {
-    padding: 4px 8px;
-    gap: 4px;
-  }
-  .score-card .dot {
-    width: 8px;
-    height: 8px;
-  }
+.description {
+  margin: 25px 0;
+  color: #c7c7dc;
 }
 
-/* Desktop hover-only niceties */
-@media (hover: none) {
-  .overlay button:hover {
-    transform: none;
-    background: #ff5f5f;
-  }
+button {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 13px;
+  background: #ffce48;
+  color: #24213c;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+button:hover {
+  transform: scale(1.04);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.secondary-btn {
+  background: #383b60;
+  color: white;
+}
+
+#game-hud {
+  position: fixed;
+  z-index: 5;
+  top: 15px;
+  left: 15px;
+  right: 15px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+#mobile-controls {
+  position: fixed;
+  z-index: 6;
+  inset: auto 0 20px;
+  padding: 20px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+#joystick {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #ffffff35;
+  border: 2px solid #ffffff80;
+  position: relative;
+  pointer-events: auto;
+}
+
+#joystick-knob {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  left: 34px;
+  top: 34px;
+  border-radius: 50%;
+  background: #ffce48;
+}
+
+#jump-btn {
+  width: 90px;
+  height: 65px;
+  pointer-events: auto;
 }

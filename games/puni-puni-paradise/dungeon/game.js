@@ -81,8 +81,7 @@
   return isDead;
 }
 
-    return isDead;
-  }
+ 
 
   save.collectedBubbles = Array.isArray(save.collectedBubbles) ? save.collectedBubbles : [];
   save.collectedTreasures = Array.isArray(save.collectedTreasures) ? save.collectedTreasures : [];

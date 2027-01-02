@@ -161,6 +161,7 @@ window.addEventListener('storage', e => {
 
 // Consume one fruit for 10 HP.
 function useFruit() {
+  // Read latest health (e.g. from dungeon) first
   window.refreshMainAfterDungeon();
 
   if (data.inventory.fruit <= 0) {
@@ -174,14 +175,21 @@ function useFruit() {
   }
 
   data.inventory.fruit--;
+  data.inventory.health = clampHealth(data.inventory.health + 10);
 
-  data.inventory.health = clampHealth(
-    data.inventory.health + 10
-  );
-
+  // Write healed health straight to localStorage (bypass sync overwrite)
   saveData(false);
-  updateUI();
 
+  // Also push the healed health into the latest save object to be safe
+  try {
+    const latest = JSON.parse(localStorage.getItem('puniPuniSave') || '{}');
+    latest.inventory = latest.inventory || {};
+    latest.inventory.health = data.inventory.health;
+    latest.inventory.fruit = data.inventory.fruit;
+    localStorage.setItem('puniPuniSave', JSON.stringify(latest));
+  } catch(e) {}
+
+  updateUI();
   toast("+10 HP restored!");
 }
 

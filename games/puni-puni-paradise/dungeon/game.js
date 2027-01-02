@@ -45,26 +45,41 @@
   let isDead = false;
 
   function checkDeath() {
-    mainData = DungeonSave.readMain();
-    mainData.inventory.health = clampHealth(mainData.inventory.health);
+  mainData = DungeonSave.readMain();
+  mainData.inventory.health = clampHealth(mainData.inventory.health);
 
-    if (mainData.inventory.health <= 0 && !isDead) {
-      isDead = true;
-      showToast("You died! Returning to island...");
+  if (mainData.inventory.health <= 0 && !isDead) {
+    isDead = true;
+    showToast("You died! Returning to island...");
 
-      saveAll();
+    // Save progress first, without deleting unlocked floors or collectibles.
+    saveAll();
 
-      setTimeout(() => {
-        try {
-          const frame = window.parent.document.getElementById("dungeon-frame");
-          if (frame) frame.style.display = "none";
-        } catch (e) {
-          window.location.href = "../index.html";
+    // Restart from Floor 1 next time.
+    save.currentFloor = 1;
+    DungeonSave.writeDungeon(save);
+
+    setTimeout(() => {
+      try {
+        const frame = window.parent.document.getElementById("dungeon-frame");
+
+        if (frame) {
+          frame.style.display = "none";
+
+          // Reinitialize the dungeon for the next entry.
+          window.location.reload();
+          return;
         }
-      }, 1500);
+      } catch (e) {}
 
-      return true;
-    }
+      window.location.href = "../index.html";
+    }, 1500);
+
+    return true;
+  }
+
+  return isDead;
+}
 
     return isDead;
   }

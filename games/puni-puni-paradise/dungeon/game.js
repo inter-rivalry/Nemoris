@@ -866,8 +866,18 @@ setInterval(syncSharedHealth, 500);
         return;
       }
 
-      if (floor.id === 3) {
-        const neededSwitches = 2;
+      if (floor.id === 4) {
+        const neededSwitches = 3;
+        
+        const pressed = floor.switches.filter((_, i) =>
+          save.activatedSwitches.includes(keyFor("switch", i))
+                                             ).length;
+
+  if (pressed < neededSwitches) {
+    showToast(`Activate all 3 switches first! ${pressed}/3`);
+    return;
+  }
+}
 
         const pressed = floor.switches.filter(([x, y], i) =>
           save.activatedSwitches.includes(`${floor.id}:${i}`)

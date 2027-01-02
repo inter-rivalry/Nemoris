@@ -9,8 +9,20 @@
   const TILE_W = 180, TILE_H = 96;
   const floors = window.DUNGEON_FLOORS;
 
-  let mainData = DungeonSave.readMain();
+    let mainData = DungeonSave.readMain();
   let save = DungeonSave.readDungeon();
+
+  // Block entry if no sword or staff
+  if (!mainData.hasSword && !mainData.hasStaff) {
+    alert("You need a sword or magic staff to enter the dungeon!");
+    try {
+      const frame = window.parent.document.getElementById("dungeon-frame");
+      if (frame) frame.style.display = "none";
+    } catch (e) {
+      window.location.href = "../index.html";
+    }
+    return;
+  }
 
   // HEALTH: preserve shared mainland HP. Never reset to 100.
   function clampHealth(value) {

@@ -759,16 +759,36 @@
   }
 
   function updateHud() {
-    mainData = DungeonSave.readMain();
-    mainData.inventory.health = clampHealth(mainData.inventory.health);
+  mainData = DungeonSave.readMain();
+  mainData.inventory.health = clampHealth(mainData.inventory.health);
 
-    $("health").textContent = mainData.inventory.health;
-    $("crystal").textContent = mainData.inventory.crystal || 0;
-    $("floor-name").textContent = `${floor.name} · Floor ${floor.id}`;
-    $("floor-progress-label").textContent = `FLOOR ${floor.id} / ${floors.length}`;
-    $("progress-fill").style.width = `${floor.id / floors.length * 100}%`;
-    $("objective").textContent = floor.description;
+  $("health").textContent = mainData.inventory.health;
+  lastDisplayedHealth = mainData.inventory.health;
+
+  $("crystal").textContent = mainData.inventory.crystal || 0;
+  $("floor-name").textContent = `${floor.name} · Floor ${floor.id}`;
+  $("floor-progress-label").textContent = `FLOOR ${floor.id} / ${floors.length}`;
+  $("progress-fill").style.width = `${floor.id / floors.length * 100}%`;
+  $("objective").textContent = floor.description;
+}
+
+// Keep dungeon HP synchronized with mainland fruit healing.
+let lastDisplayedHealth = null;
+
+function syncSharedHealth() {
+  const latest = DungeonSave.readMain();
+  const health = clampHealth(latest.inventory.health);
+
+  if (health !== lastDisplayedHealth) {
+    mainData = latest;
+    mainData.inventory.health = health;
+
+    $("health").textContent = health;
+    lastDisplayedHealth = health;
   }
+}
+
+setInterval(syncSharedHealth, 500);
 
   function saveAll() {
     save.currentFloor = floor.id;

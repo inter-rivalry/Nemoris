@@ -1,54 +1,86 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0,
-                 maximum-scale=1.0, user-scalable=no,
-                 viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#1a1a2e" />
-  <title>GRUB — Party Chaos</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <div id="game-root"></div>
+        maximum-scale=1.0, user-scalable=no">
 
-  <div id="hud">
-    <div id="timer">3:00</div>
-    <div id="scores"></div>
-  </div>
+  <meta name="theme-color" content="#101020">
 
-  <div id="touch-controls">
-    <div id="joystick-zone">
-      <div id="joystick-base"><div id="joystick-knob"></div></div>
-    </div>
-    <div id="action-buttons">
-      <button class="action-btn" id="btn-grab">GRAB</button>
-      <button class="action-btn" id="btn-dash">DASH</button>
-      <button class="action-btn" id="btn-trap">TRAP</button>
-    </div>
-  </div>
+  <title>GRUB — Rage Protocol</title>
 
-  <div id="menu" class="overlay">
-    <h1>GRUB</h1>
-    <p>Fill your plate. Sabotage your friends.</p>
-    <button id="start-btn">Start Round</button>
-  </div>
-
-  <div id="win-screen" class="overlay hidden">
-    <h1 id="winner-text">Player 1 Wins!</h1>
-    <button id="again-btn">Play Again</button>
-  </div>
+  <link rel="stylesheet" href="style.css">
 
   <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-      }
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
     }
+  }
   </script>
-  <script type="module" src="js/game.js"></script>
+</head>
+
+<body>
+
+  <div id="game-root"></div>
+
+  <!-- Main Menu -->
+  <div id="main-menu" class="screen">
+    <div class="menu-content">
+
+      <div class="game-logo">GRUB</div>
+      <div class="subtitle">RAGE PROTOCOL</div>
+
+      <p class="description">
+        Trust nobody. Survive everything.
+      </p>
+
+      <button id="play-btn">PLAY</button>
+
+      <button id="settings-btn" class="secondary-btn">
+        SETTINGS
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Lobby -->
+  <div id="lobby-screen" class="screen hidden">
+    <div class="lobby-panel">
+
+      <h1>MULTIPLAYER LOBBY</h1>
+
+      <button id="public-btn">PUBLIC MATCH</button>
+
+      <button id="private-btn">PRIVATE ROOM</button>
+
+      <button id="back-btn" class="secondary-btn">
+        BACK
+      </button>
+
+      <p id="lobby-status">Choose your battlefield.</p>
+
+    </div>
+  </div>
+
+  <!-- Game HUD -->
+  <div id="game-hud" class="hidden">
+    <div id="player-status">WAITING FOR MATCH</div>
+    <div id="player-count">PLAYERS: 0</div>
+  </div>
+
+  <!-- Mobile controls -->
+  <div id="mobile-controls" class="hidden">
+    <div id="joystick">
+      <div id="joystick-knob"></div>
+    </div>
+
+    <button id="jump-btn">JUMP</button>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+
 </body>
 </html>

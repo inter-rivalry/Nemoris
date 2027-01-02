@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { CONFIG } from './js/config/settings.js';
-import { Engine } from './js/core/engine.js';
-import { Input } from './js/core/input.js';
-import { Player } from './js/entities/player.js';
-import { Food } from './js/entities/food.js';
-import { Plate } from './js/entities/plate.js';
-import { Trap } from './js/entities/trap.js';
-import { Scoring } from './js/systems/scoring.js';
-import { distXZ } from './js/utils/math.js';
+import { CONFIG } from './config/settings.js';
+import { Engine } from './core/engine.js';
+import { Input } from './core/input.js';
+import { Player } from './entities/player.js';
+import { Food } from './entities/food.js';
+import { Plate } from './entities/plate.js';
+import { Trap } from './entities/trap.js';
+import { Scoring } from './systems/scoring.js';
+import { distXZ } from './utils/math.js';
 
 const engine = new Engine(document.getElementById('game-root'));
 const input = new Input();

@@ -1167,6 +1167,10 @@ function draw(){
 }
 
 $('btn-enter-dungeon').onclick=()=>{
+  if(!data.hasSword && !data.hasStaff){
+    toast('You need a sword or magic staff to enter the dungeon!');
+    return;
+  }
   $('dungeon-frame').style.display='block';
 };
 

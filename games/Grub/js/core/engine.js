@@ -1,39 +1,70 @@
+
 import * as THREE from 'three';
 
 export class Engine {
   constructor(container) {
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x9edbff);
+
+    this.camera = new THREE.PerspectiveCamera(
+      65,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      1000
+    );
+
+    this.camera.position.set(0, 6, 10);
+
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
-      powerPreference: 'high-performance',
+      powerPreference: 'high-performance'
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.shadowMap.enabled = false;
+
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, 2)
+    );
+
+    this.renderer.setSize(
+      window.innerWidth,
+      window.innerHeight
+    );
+
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
     container.appendChild(this.renderer.domElement);
 
-    this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x1a1a2e);
+    const ambient = new THREE.HemisphereLight(
+      0xffffff,
+      0x64708b,
+      2
+    );
 
-    const aspect = window.innerWidth / window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(aspect < 1 ? 65 : 55, aspect, 0.1, 200);
-    this.camera.position.set(0, 18, 14);
-    this.camera.lookAt(0, 0, 0);
+    this.scene.add(ambient);
 
-    this.light = new THREE.HemisphereLight(0xffffff, 0x333355, 1.2);
-    this.scene.add(this.light);
+    const sun = new THREE.DirectionalLight(
+      0xffffff,
+      2.5
+    );
 
-    window.addEventListener('resize', () => this.resize());
+    sun.position.set(8, 15, 8);
+    sun.castShadow = true;
+    this.scene.add(sun);
+
+    window.addEventListener('resize', () => {
+      this.camera.aspect =
+        window.innerWidth / window.innerHeight;
+
+      this.camera.updateProjectionMatrix();
+
+      this.renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+      );
+    });
   }
 
-  resize() {
-    const w = window.innerWidth, h = window.innerHeight;
-    const aspect = w / h;
-    this.camera.aspect = aspect;
-    this.camera.fov = aspect < 1 ? 65 : 55;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  render() {
+    this.renderer.render(this.scene, this.camera);
   }
-
-  render() { this.renderer.render(this.scene, this.camera); }
 }
